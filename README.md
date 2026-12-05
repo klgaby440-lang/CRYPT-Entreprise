@@ -10,6 +10,10 @@ Service maître d'identité de l'écosystème CRYPT. Il gère les comptes CRYPT,
 - Un INK ID est généré côté serveur au format `INK_` + 15 caractères alphanumériques majuscules. L'INK ID identifie un compte mais n'est jamais un moyen d'authentification à lui seul.
 - Les comptes Think existants devront être migrés de façon contrôlée afin de conserver les INK ID déjà attribués et d'éviter de dupliquer une personne.
 
+## Accéder au portail hébergé
+
+En production, ouvrir directement `https://crypt-entreprise.onrender.com/`. Le portail et l'API doivent rester sur la même origine afin que le cookie de session HTTPOnly soit conservé. GitHub Pages est un miroir statique du code, pas l'origine de connexion ; toute ouverture depuis `*.github.io` est redirigée vers le portail Render.
+
 ## Lancer localement
 
 ```bash
