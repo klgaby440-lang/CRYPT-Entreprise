@@ -196,6 +196,13 @@ class AppCreateInput(BaseModel):
     allow_auto_provision: bool = False
 
 
+class AutoLinkInput(BaseModel):
+    crypt_id: str = Field(pattern=r"^INK_[A-Z0-9]{15}$")
+    external_account_id: str = Field(min_length=1, max_length=160)
+    display_name: str | None = Field(default=None, max_length=120)
+    external_email: str | None = Field(default=None, max_length=320)
+
+
 class OAuthTokenInput(BaseModel):
     grant_type: str = "authorization_code"
     code: str
@@ -505,6 +512,9 @@ def login(data: LoginInput, response: Response, db: Session = Depends(get_db)):
             account = db.scalar(select(CryptAccount).where(CryptAccount.phone == phone))
         except HTTPException:
             account = None
+        # Phone sign-in is enabled only after the SMS verification flow marks it verified.
+        if account and not account.phone_verified:
+            account = None
     try:
         valid = bool(account and password_hasher.verify(account.password_hash, data.password))
     except (VerifyMismatchError, VerificationError, InvalidHashError):
@@ -606,6 +616,51 @@ def create_link_challenge(
     db.add(challenge)
     db.commit()
     return {"code": raw_code, "expires_at": challenge.expires_at.isoformat(), "client_id": client.client_id, "instructions": "Le titulaire du compte doit saisir ce code dans son espace CRYPT."}
+
+
+@app.post("/api/v1/integrations/auto-link", status_code=201)
+def auto_link_account(
+    data: AutoLinkInput,
+    authorization: str | None = Header(default=None, alias="Authorization"),
+    x_crypt_app_id: str = Header(alias="X-CRYPT-APP-ID"),
+    x_crypt_app_secret: str = Header(alias="X-CRYPT-APP-SECRET"),
+    db: Session = Depends(get_db),
+):
+    """Attach an app account created just-in-time after a valid CRYPT sign-in."""
+    client = get_app_client(db, x_crypt_app_id, x_crypt_app_secret)
+    if not client.allow_auto_provision:
+        raise HTTPException(status_code=403, detail="Le provisionnement automatique n'est pas autorisé pour cette application.")
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="Jeton CRYPT Bearer requis.")
+    payload = verify_token(authorization.split(" ", 1)[1].strip(), audience=client.client_id)
+    if payload.get("typ") != "access":
+        raise HTTPException(status_code=401, detail="Un jeton d'accès CRYPT est requis.")
+    account = db.get(CryptAccount, payload.get("account_id"))
+    if not account or not account.is_active or not account.email_verified or account.crypt_id != data.crypt_id:
+        raise HTTPException(status_code=403, detail="Le jeton ne correspond pas à cette identité CRYPT active.")
+    external_id = data.external_account_id.strip()
+    existing = db.scalar(select(LinkedAppAccount).where(
+        LinkedAppAccount.client_id == client.client_id,
+        LinkedAppAccount.external_account_id == external_id,
+    ))
+    if existing:
+        if existing.crypt_account_id != account.id:
+            raise HTTPException(status_code=409, detail="Ce compte applicatif appartient déjà à une autre identité CRYPT.")
+        return {"status": "already_linked", "link_id": existing.id, "crypt_id": account.crypt_id}
+    link = LinkedAppAccount(
+        crypt_account_id=account.id,
+        client_id=client.client_id,
+        external_account_id=external_id,
+        display_name=(data.display_name or "").strip() or None,
+        external_email=(data.external_email or "").strip().lower() or None,
+    )
+    db.add(link)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Ce compte applicatif est déjà rattaché à une autre identité CRYPT.") from None
+    return {"status": "linked", "link_id": link.id, "crypt_id": account.crypt_id}
 
 
 @app.post("/api/v1/admin/apps", status_code=201, dependencies=[Depends(require_admin)])
@@ -718,6 +773,8 @@ def oauth_userinfo(request: Request, db: Session = Depends(get_db)):
     if not auth.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="Bearer token requis.")
     payload = verify_token(auth[7:].strip())
+    if payload.get("typ") != "access":
+        raise HTTPException(status_code=401, detail="Un jeton d’accès CRYPT est requis.")
     client = db.get(AppClient, payload.get("aud"))
     account = db.scalar(select(CryptAccount).where(CryptAccount.id == payload.get("account_id"), CryptAccount.is_active.is_(True)))
     if not client or not account or payload.get("typ") not in {"access", "id"}:
