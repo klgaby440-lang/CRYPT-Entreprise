@@ -59,7 +59,7 @@
       <div id="verifyBox" class="verifybox hidden">
         <h3>Activez votre compte CRYPT</h3><p>En attendant la configuration des e-mails, saisissez le code temporaire universel <b>1969</b>. Cette étape n’atteste pas encore que l’adresse e-mail vous appartient.</p>
         <form id="verifyForm"><div class="field"><label for="verifyCode">Code temporaire</label><input id="verifyCode" inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="4" pattern="[0-9]{4}" placeholder="1969" required></div><button class="btn primary full" type="submit">Activer mon compte</button></form>
-        <button class="btn secondary full" id="resendVerifyBtn" type="button">Renvoyer le code</button>
+        <button class="btn secondary full" id="resendVerifyBtn" type="button">Réinitialiser la vérification</button>
       </div>
     </article>
     <article class="panel">
@@ -139,6 +139,15 @@ $('#registerForm').addEventListener('submit',async e=>{
 });
 $('#verifyForm').addEventListener('submit',async e=>{
   e.preventDefault();try{const data=await api('/api/v1/auth/verify-email',{method:'POST',body:JSON.stringify({email:pendingEmail,code:$('#verifyCode').value})});notice($('#authNotice'),data.message,'good');setTab('login');$('#loginIdentifier').value=pendingEmail;}catch(err){notice($('#authNotice'),err.message,'bad')}
+});
+$('#resendVerifyBtn').addEventListener('click',async()=>{
+  if(!pendingEmail)pendingEmail=$('#registerEmail').value.trim();
+  if(!pendingEmail){notice($('#authNotice'),'Créez d’abord votre compte ou saisissez votre adresse e-mail.','bad');return}
+  try{
+    const data=await api('/api/v1/auth/resend-verification',{method:'POST',body:JSON.stringify({email:pendingEmail})});
+    $('#verifyCode').value='';
+    notice($('#authNotice'),data.message||'La vérification a été réinitialisée. Utilisez le code temporaire 1969.','good');
+  }catch(err){notice($('#authNotice'),err.message,'bad')}
 });
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();try{const data=await api('/api/v1/auth/login',{method:'POST',body:JSON.stringify({identifier:$('#loginIdentifier').value,password:$('#loginPassword').value})});if(oauthNext){location.href=oauthNext;return}showDashboard(data.account);}catch(err){notice($('#authNotice'),err.message,'bad')}
