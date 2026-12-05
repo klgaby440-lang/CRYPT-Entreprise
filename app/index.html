@@ -59,6 +59,7 @@
       <div id="verifyBox" class="verifybox hidden">
         <h3>Vérifiez votre adresse e-mail</h3><p>Entrez le code à 6 chiffres reçu par e-mail.</p>
         <form id="verifyForm"><div class="field"><label for="verifyCode">Code de vérification</label><input id="verifyCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div><button class="btn primary full" type="submit">Vérifier et activer</button></form>
+        <button class="btn secondary full" id="resendVerifyBtn" type="button">Renvoyer le code</button>
       </div>
     </article>
     <article class="panel">
@@ -133,8 +134,9 @@ $('#registerForm').addEventListener('submit',async e=>{
     const data=await api('/api/v1/auth/register',{method:'POST',body:JSON.stringify({full_name:$('#fullName').value,email:$('#registerEmail').value,phone:$('#registerPhone').value,password:$('#registerPassword').value,country:$('#country').value,preferred_currency:$('#currency').value})});
     pendingEmail=$('#registerEmail').value;$('#verifyBox').classList.remove('hidden');
     let msg=data.message||'Compte créé. Vérifiez votre adresse e-mail.';
+    if(!data.verification_email_sent)msg+=' Attention : CRYPT n’a pas pu envoyer le code. Le serveur SMTP doit être configuré dans Render avant de pouvoir vérifier ce compte.';
     if(data.development_verification_code)msg+=' Code de développement : '+data.development_verification_code;
-    notice(n,msg,data.verification_email_sent?'good':'info');
+    notice(n,msg,data.verification_email_sent?'good':'bad');
   }catch(err){notice(n,err.message,'bad')}
 });
 $('#verifyForm').addEventListener('submit',async e=>{
