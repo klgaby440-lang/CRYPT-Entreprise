@@ -26,7 +26,6 @@ def make_client():
     test_session = sessionmaker(bind=test_engine, autoflush=False, expire_on_commit=False)
     crypt_main.engine = test_engine
     crypt_main.SessionLocal = test_session
-    crypt_main.DEV_RETURN_OTP = True
     return TestClient(crypt_main.app)
 
 
@@ -37,10 +36,14 @@ def register_and_verify(client, *, name, email, phone, password="A-secure-passwo
     })
     assert result.status_code == 201, result.text
     body = result.json()
+    assert body["verification_mode"] == "temporary_code"
+    assert body["verification_email_sent"] is False
     crypt_id = body["account"]["crypt_id"]
     assert len(crypt_id) == 19 and crypt_id.startswith("INK_")
+    wrong_code = client.post("/api/v1/auth/verify-email", json={"email": email, "code": "0000"})
+    assert wrong_code.status_code == 400
     verified = client.post("/api/v1/auth/verify-email", json={
-        "email": email, "code": body["development_verification_code"],
+        "email": email, "code": "1969",
     })
     assert verified.status_code == 200, verified.text
     login = client.post("/api/v1/auth/login", json={"identifier": crypt_id, "password": password})
