@@ -43,7 +43,7 @@ COOKIE_DOMAIN = os.getenv("CRYPT_COOKIE_DOMAIN") or None
 OTP_PEPPER = os.getenv("CRYPT_OTP_PEPPER", JWT_SECRET)
 ACCESS_MINUTES = int(os.getenv("CRYPT_ACCESS_TOKEN_MINUTES", "60"))
 LINK_MINUTES = int(os.getenv("CRYPT_LINK_CODE_MINUTES", "10"))
-DEV_RETURN_OTP = os.getenv("CRYPT_DEV_RETURN_OTP", "false").lower() == "true" and APP_ENV != "production"
+TEMPORARY_EMAIL_OTP = "1969"  # À retirer lorsque l’envoi réel des e-mails sera configuré.
 
 if APP_ENV == "production":
     if DATABASE_URL.startswith("sqlite") or not (os.getenv("CRYPT_DATABASE_URL") or os.getenv("DATABASE_URL")):
@@ -175,7 +175,7 @@ class LoginInput(BaseModel):
 
 class VerifyEmailInput(BaseModel):
     email: str = Field(min_length=5, max_length=320)
-    code: str = Field(min_length=6, max_length=6)
+    code: str = Field(min_length=4, max_length=4)
 
 
 class ClaimLinkInput(BaseModel):
@@ -320,17 +320,13 @@ def send_verification_email(email: str, code: str) -> bool:
 
 
 def create_email_challenge(db: Session, account: CryptAccount) -> tuple[str, bool]:
-    code = f"{secrets.randbelow(1_000_000):06d}"
+    # Mode transitoire : le code universel remplace temporairement l’envoi SMTP.
+    # Le défi reste limité à 15 minutes et à 5 tentatives, comme le flux normal.
+    code = TEMPORARY_EMAIL_OTP
     challenge = EmailChallenge(account_id=account.id, code_hash=hash_code(code), expires_at=utcnow() + timedelta(minutes=15))
     db.add(challenge)
     db.commit()
-    sent = False
-    try:
-        sent = send_verification_email(account.email, code)
-    except Exception:
-        # The account remains pending; the UI can request a new code after SMTP is fixed.
-        sent = False
-    return code, sent
+    return code, False
 
 
 def set_session_cookie(response: Response, token: str) -> None:
@@ -420,8 +416,7 @@ def health():
     try:
         with engine.connect() as conn:
             conn.exec_driver_sql("SELECT 1")
-        smtp_ready = bool(os.getenv("CRYPT_SMTP_HOST", "").strip() and os.getenv("CRYPT_SMTP_FROM", "").strip())
-        return {"status": "ok", "service": "crypt-enterprise", "database": "connected", "email_verification": "configured" if smtp_ready else "not_configured"}
+        return {"status": "ok", "service": "crypt-enterprise", "database": "connected", "email_verification": "temporary_code"}
     except Exception:
         raise HTTPException(status_code=503, detail="Base de données indisponible.") from None
 
@@ -454,10 +449,9 @@ def register(data: RegisterInput, db: Session = Depends(get_db)):
         "account": public_account(account),
         "email_verification_required": True,
         "verification_email_sent": sent,
-        "message": "Compte CRYPT créé. Vérifiez votre adresse e-mail pour activer le compte.",
+        "verification_mode": "temporary_code",
+        "message": "Compte CRYPT créé. Utilisez le code temporaire 1969 pour activer le compte.",
     }
-    if DEV_RETURN_OTP:
-        result["development_verification_code"] = code
     return result
 
 
@@ -470,11 +464,12 @@ def resend_verification(data: dict, db: Session = Depends(get_db)):
         return {"message": "Si le compte existe et n'est pas vérifié, un nouveau code sera envoyé."}
     if account.email_verified:
         return {"message": "Adresse e-mail déjà vérifiée."}
-    code, sent = create_email_challenge(db, account)
-    result = {"message": "Demande traitée.", "verification_email_sent": sent}
-    if DEV_RETURN_OTP:
-        result["development_verification_code"] = code
-    return result
+    create_email_challenge(db, account)
+    return {
+        "message": "Code temporaire renouvelé. Utilisez 1969 pour activer votre compte.",
+        "verification_email_sent": False,
+        "verification_mode": "temporary_code",
+    }
 
 
 @app.post("/api/v1/auth/verify-email")
