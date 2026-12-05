@@ -1,0 +1,151 @@
+import importlib
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+# Test server uses an isolated in-memory SQLite database.
+os.environ.setdefault("APP_ENV", "development")
+os.environ.setdefault("CRYPT_JWT_SECRET", "test-secret-with-more-than-thirty-two-characters")
+os.environ.setdefault("CRYPT_ADMIN_TOKEN", "test-admin-token-that-is-long-enough-32chars")
+os.environ.setdefault("CRYPT_ISSUER", "https://crypt.test")
+import main as crypt_main
+
+
+def make_client():
+    test_engine = create_engine(
+        "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
+    crypt_main.Base.metadata.create_all(test_engine)
+    test_session = sessionmaker(bind=test_engine, autoflush=False, expire_on_commit=False)
+    crypt_main.engine = test_engine
+    crypt_main.SessionLocal = test_session
+    crypt_main.DEV_RETURN_OTP = True
+    return TestClient(crypt_main.app)
+
+
+def register_and_verify(client, *, name, email, phone, password="A-secure-password-123"):
+    result = client.post("/api/v1/auth/register", json={
+        "full_name": name, "email": email, "phone": phone,
+        "password": password, "country": "RDC", "preferred_currency": "CDF",
+    })
+    assert result.status_code == 201, result.text
+    body = result.json()
+    crypt_id = body["account"]["crypt_id"]
+    assert len(crypt_id) == 19 and crypt_id.startswith("INK_")
+    verified = client.post("/api/v1/auth/verify-email", json={
+        "email": email, "code": body["development_verification_code"],
+    })
+    assert verified.status_code == 200, verified.text
+    login = client.post("/api/v1/auth/login", json={"identifier": crypt_id, "password": password})
+    assert login.status_code == 200, login.text
+    return crypt_id
+
+
+def test_register_verify_and_login_with_crypt_id():
+    client = make_client()
+    crypt_id = register_and_verify(client, name="Alice Test", email="alice@example.test", phone="+243810000001")
+    me = client.get("/api/v1/me")
+    assert me.status_code == 200
+    assert me.json()["account"]["crypt_id"] == crypt_id
+    client.close()
+
+
+def test_app_account_can_be_linked_to_only_one_crypt_account():
+    client = make_client()
+    first_id = register_and_verify(client, name="Alice Test", email="alice@example.test", phone="+243810000002")
+    # Add a confidential application through the protected admin endpoint.
+    created = client.post("/api/v1/admin/apps", headers={"X-CRYPT-ADMIN-TOKEN": os.environ["CRYPT_ADMIN_TOKEN"]}, json={
+        "client_id": "manageink", "name": "ManageInk",
+        "redirect_uris": ["https://manageink.example/auth/crypt/callback"],
+        "confidential": True, "allow_auto_provision": False,
+    })
+    assert created.status_code == 201, created.text
+    secret = created.json()["client_secret"]
+    headers = {"X-CRYPT-APP-ID": "manageink", "X-CRYPT-APP-SECRET": secret}
+    challenge = client.post("/api/v1/integrations/link-challenges", headers=headers, json={
+        "external_account_id": "local-user-123", "display_name": "Alice in ManageInk",
+    })
+    assert challenge.status_code == 201, challenge.text
+    claim = client.post("/api/v1/links/claim", json={"code": challenge.json()["code"]})
+    assert claim.status_code == 200, claim.text
+    assert client.get("/api/v1/links").json()["links"][0]["client_id"] == "manageink"
+    # Register a second CRYPT identity and try to claim a new code for the same local account.
+    client.post("/api/v1/auth/logout")
+    register_and_verify(client, name="Bob Test", email="bob@example.test", phone="+243810000003")
+    duplicate = client.post("/api/v1/integrations/link-challenges", headers=headers, json={
+        "external_account_id": "local-user-123", "display_name": "Alice in ManageInk",
+    })
+    assert duplicate.status_code == 201, duplicate.text
+    rejected = client.post("/api/v1/links/claim", json={"code": duplicate.json()["code"]})
+    assert rejected.status_code == 409, rejected.text
+    client.close()
+
+
+def test_link_code_is_single_use():
+    client = make_client()
+    register_and_verify(client, name="Alice Test", email="alice@example.test", phone="+243810000004")
+    created = client.post("/api/v1/admin/apps", headers={"X-CRYPT-ADMIN-TOKEN": os.environ["CRYPT_ADMIN_TOKEN"]}, json={
+        "client_id": "think", "name": "Think", "redirect_uris": [], "confidential": True,
+    })
+    assert created.status_code == 201
+    headers = {"X-CRYPT-APP-ID": "think", "X-CRYPT-APP-SECRET": created.json()["client_secret"]}
+    challenge = client.post("/api/v1/integrations/link-challenges", headers=headers, json={"external_account_id": "think-user-1"})
+    code = challenge.json()["code"]
+    assert client.post("/api/v1/links/claim", json={"code": code}).status_code == 200
+    assert client.post("/api/v1/links/claim", json={"code": code}).status_code == 400
+    client.close()
+
+
+def test_oidc_authorization_code_pkce_flow():
+    import base64
+    import hashlib
+    from urllib.parse import urlsplit, parse_qs
+
+    client = make_client()
+    crypt_id = register_and_verify(client, name="Carol Test", email="carol@example.test", phone="+243810000005")
+    created = client.post("/api/v1/admin/apps", headers={"X-CRYPT-ADMIN-TOKEN": os.environ["CRYPT_ADMIN_TOKEN"]}, json={
+        "client_id": "sample-app", "name": "Sample App",
+        "redirect_uris": ["https://sample.example/callback"], "confidential": True,
+        "allow_auto_provision": True,
+    })
+    assert created.status_code == 201, created.text
+    secret = created.json()["client_secret"]
+    verifier = "a" * 43
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip("=")
+    response = client.get("/oauth/authorize", params={
+        "client_id": "sample-app",
+        "redirect_uri": "https://sample.example/callback",
+        "response_type": "code",
+        "state": "state-123",
+        "nonce": "nonce-123",
+        "code_challenge": challenge,
+        "code_challenge_method": "S256",
+        "scope": "openid profile email crypt_id linked_accounts",
+    }, follow_redirects=False)
+    assert response.status_code == 303
+    callback = urlsplit(response.headers["location"])
+    query = parse_qs(callback.query)
+    assert query["state"] == ["state-123"]
+    token = client.post("/oauth/token", json={
+        "grant_type": "authorization_code", "code": query["code"][0],
+        "client_id": "sample-app", "client_secret": secret,
+        "redirect_uri": "https://sample.example/callback", "code_verifier": verifier,
+    })
+    assert token.status_code == 200, token.text
+    id_claims = crypt_main.verify_token(token.json()["id_token"], audience="sample-app")
+    assert id_claims["sub"] == crypt_id
+    assert id_claims["nonce"] == "nonce-123"
+    introspection = client.post("/oauth/introspect", headers={
+        "X-CRYPT-APP-ID": "sample-app", "X-CRYPT-APP-SECRET": secret,
+    }, json={"token": token.json()["access_token"]})
+    assert introspection.status_code == 200, introspection.text
+    assert introspection.json()["active"] is True
+    assert introspection.json()["sub"] == crypt_id
+    client.close()
