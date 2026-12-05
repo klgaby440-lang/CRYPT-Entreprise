@@ -149,3 +149,45 @@ def test_oidc_authorization_code_pkce_flow():
     assert introspection.json()["active"] is True
     assert introspection.json()["sub"] == crypt_id
     client.close()
+
+
+
+def test_auto_provision_link_requires_app_permission_and_client_bound_token():
+    client = make_client()
+    crypt_id = register_and_verify(client, name="Dana Test", email="dana@example.test", phone="+243810000006")
+    created = client.post("/api/v1/admin/apps", headers={"X-CRYPT-ADMIN-TOKEN": os.environ["CRYPT_ADMIN_TOKEN"]}, json={
+        "client_id": "manageink", "name": "ManageInk",
+        "redirect_uris": ["https://manageink.example/auth/crypt/callback"],
+        "confidential": True, "allow_auto_provision": True,
+    })
+    assert created.status_code == 201, created.text
+    with crypt_main.SessionLocal() as db:
+        model = db.query(crypt_main.CryptAccount).filter_by(crypt_id=crypt_id).first()
+        token = crypt_main.issue_token(model, audience="manageink", token_type="access")
+    headers = {
+        "X-CRYPT-APP-ID": "manageink",
+        "X-CRYPT-APP-SECRET": created.json()["client_secret"],
+        "Authorization": "Bearer " + token,
+    }
+    body = {"crypt_id": crypt_id, "external_account_id": "mi-user-456", "display_name": "Dana in ManageInk"}
+    linked = client.post("/api/v1/integrations/auto-link", headers=headers, json=body)
+    assert linked.status_code == 201, linked.text
+    assert linked.json()["status"] == "linked"
+    repeated = client.post("/api/v1/integrations/auto-link", headers=headers, json=body)
+    assert repeated.status_code == 201, repeated.text
+    assert repeated.json()["status"] == "already_linked"
+    assert client.get("/api/v1/links").json()["links"][0]["external_account_id"] == "mi-user-456"
+    client.close()
+
+
+def test_unverified_phone_cannot_be_used_to_sign_in():
+    client = make_client()
+    client.post("/api/v1/auth/register", json={
+        "full_name": "Erin Test", "email": "erin@example.test", "phone": "+243810000007",
+        "password": "A-secure-password-123", "country": "RDC", "preferred_currency": "CDF",
+    })
+    failed = client.post("/api/v1/auth/login", json={
+        "identifier": "+243810000007", "password": "A-secure-password-123",
+    })
+    assert failed.status_code == 401
+    client.close()
