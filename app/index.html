@@ -113,15 +113,15 @@ $('#registerForm').addEventListener('submit',async e=>{
   }catch(err){notice(n,err.message,'bad')}
 });
 $('#verifyForm').addEventListener('submit',async e=>{
-  e.preventDefault();try{const data=await api('/api/v1/auth/verify-email',{method:'POST',body:JSON.stringify({email:pendingEmail,code:$('#verifyCode').value})});notice($('#authNotice'),data.message,'good');setTab('login');$('#loginIdentifier').value=pendingEmail;}catch(err){notice($('#authNotice'),err.message,'bad')}
+  e.preventDefault();try{const data=await api('https://crypt-entreprise.onrender.com/api/v1/auth/verify-email',{method:'POST',body:JSON.stringify({email:pendingEmail,code:$('#verifyCode').value})});notice($('#authNotice'),data.message,'good');setTab('login');$('#loginIdentifier').value=pendingEmail;}catch(err){notice($('#authNotice'),err.message,'bad')}
 });
 $('#loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();try{const data=await api('/api/v1/auth/login',{method:'POST',body:JSON.stringify({identifier:$('#loginIdentifier').value,password:$('#loginPassword').value})});if(oauthNext){location.href=oauthNext;return}showDashboard(data.account);}catch(err){notice($('#authNotice'),err.message,'bad')}
+  e.preventDefault();try{const data=await api('https://crypt-entreprise.onrender.com/api/v1/auth/login',{method:'POST',body:JSON.stringify({identifier:$('#loginIdentifier').value,password:$('#loginPassword').value})});if(oauthNext){location.href=oauthNext;return}showDashboard(data.account);}catch(err){notice($('#authNotice'),err.message,'bad')}
 });
 $('#claimForm').addEventListener('submit',async e=>{
-  e.preventDefault();try{const data=await api('/api/v1/links/claim',{method:'POST',body:JSON.stringify({code:$('#linkCode').value.trim().toUpperCase()})});notice($('#linkNotice'),data.message,'good');$('#linkCode').value='';loadDashboard();}catch(err){notice($('#linkNotice'),err.message,'bad')}
+  e.preventDefault();try{const data=await api('https://crypt-entreprise.onrender.com/api/v1/links/claim',{method:'POST',body:JSON.stringify({code:$('#linkCode').value.trim().toUpperCase()})});notice($('#linkNotice'),data.message,'good');$('#linkCode').value='';loadDashboard();}catch(err){notice($('#linkNotice'),err.message,'bad')}
 });
-$('#logoutBtn').onclick=async()=>{try{await api('/api/v1/auth/logout',{method:'POST'});}finally{location.reload()}};
+$('#logoutBtn').onclick=async()=>{try{await api('https://crypt-entreprise.onrender.com/api/v1/auth/logout',{method:'POST'});}finally{location.reload()}};
 $('#copyId').onclick=async()=>{try{await navigator.clipboard.writeText($('#cryptId').textContent);$('#copyId').textContent='Copié';setTimeout(()=>$('#copyId').textContent='Copier',1400)}catch(e){notice($('#linkNotice'),'Copie indisponible sur ce navigateur.','bad')}};
 (async()=>{try{const data=await api('/api/v1/me');if(oauthNext){location.href=oauthNext;return}showDashboard(data.account)}catch(e){if(oauthNext){setTab('login');notice($('#authNotice'),'Connectez-vous pour continuer vers l’application demandée.','info')}}})();
 </script>
