@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Contactez CRYPT : logiciels, sites web, vidéos pro et intelligence artificielle.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 320'><rect width='360' height='320' fill='%230D0E12' rx='40'/><g transform='translate(-110, -10)'><path d='M 195 280 C 180 300 215 305 230 275 L 390 110 C 435 60 475 35 450 25 C 420 30 375 70 197 278' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/><path d='M 130 130 L 470 130' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-linecap='round'/><path d='M 230 130 L 230 280' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-linecap='round'/><path d='M 350 130 L 350 270 Q 350 285 365 285' fill='none' stroke='%23FFFFFF' stroke-width='14' stroke-linecap='round'/><circle cx='245' cy='260' r='22' fill='%232e3030'/></g></svg>">
+<title>Contact | CRYPT</title>
+<style>
+  :root{
+    --bg:#f5f6f8;
+    --surface:#ffffff;
+    --ink:#0f172a;
+    --muted:#5b6475;
+    --line:#e3e7ee;
+    --accent:#2f5bea;
+    --accent-soft:#eaf0ff;
+    --navy:#0d1224;
+    --ok:#16a34a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:max(24px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    overflow-x:hidden;
+  }
+  .shell{
+    width:100%;max-width:1020px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+    background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(15,23,42,.04),0 20px 60px rgba(15,23,42,.10);
+    animation:rise .6s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* Left panel */
+  .side{
+    background:linear-gradient(160deg,#0d1224 0%,#16204a 100%);
+    color:#fff;padding:44px 38px;position:relative;overflow:hidden;min-width:0;
+    display:flex;flex-direction:column;justify-content:space-between;gap:32px;
+  }
+  .side::after{
+    content:"";position:absolute;left:-80px;bottom:-100px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(79,120,255,.35),transparent 70%);pointer-events:none;
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.1em;font-size:.95rem;position:relative;z-index:1}
+  .brand-mark{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+  .brand-mark svg{width:22px;height:22px}
+  .side h1{font-size:clamp(1.7rem,3.2vw,2.4rem);line-height:1.12;letter-spacing:-.03em;font-weight:800;margin-bottom:14px;position:relative;z-index:1;overflow-wrap:anywhere}
+  .side p{color:#bfc8e3;font-size:.97rem;position:relative;z-index:1}
+
+  .prod-title{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8d9bc4;margin-bottom:10px;position:relative;z-index:1}
+  .links{list-style:none;display:grid;gap:8px;position:relative;z-index:1}
+  .links a{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    text-decoration:none;color:#e6ebfa;font-size:.92rem;font-weight:600;
+    padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    transition:background .18s,border-color .18s;min-width:0;
+  }
+  .links a span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .links .st{font-size:.7rem;font-weight:700;letter-spacing:.04em;color:#a9b4d6;white-space:nowrap;flex:none}
+  .links a.live{cursor:pointer}
+  .links a.live:hover{background:rgba(255,255,255,.14);border-color:rgba(157,181,255,.5)}
+  .links a{-webkit-tap-highlight-color:transparent;outline:none}
+  .links a:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+  .links a.live:active{background:rgba(255,255,255,.18)}
+  .links a.live .st{color:#fff;display:inline-flex;align-items:center;gap:6px}
+  .links a.live .st svg{width:13px;height:13px;transition:transform .18s}
+  .links a.live:hover .st svg{transform:translate(2px,-2px)}
+  .links a:not(.live){cursor:default;opacity:.85}
+
+  /* Form */
+  .main{padding:44px 42px;min-width:0}
+  .main h2{font-size:1.5rem;letter-spacing:-.02em;font-weight:800}
+  .main .sub{color:var(--muted);font-size:.95rem;margin:6px 0 26px}
+
+  .label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4a5468;margin-bottom:10px}
+
+  .services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+  .service{position:relative;min-width:0}
+  .service input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;z-index:2;margin:0}
+  .service .box{
+    border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;background:#fff;
+    transition:border-color .18s,background .18s,box-shadow .18s;height:100%;
+  }
+  .service strong{display:block;font-size:.92rem;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .service span{display:block;font-size:.78rem;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+  .service:hover .box{border-color:#c3d2ff}
+  .service input:checked + .box{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px rgba(47,91,234,.12)}
+  .service input:focus-visible + .box{outline:2px solid var(--accent);outline-offset:2px}
+
+  .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .field{margin-bottom:16px;min-width:0}
+  .field input,.field textarea{
+    width:100%;padding:14px 15px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    font:inherit;font-size:1rem;color:var(--ink);outline:none;transition:border-color .18s,box-shadow .18s;
+    -webkit-appearance:none;appearance:none;
+  }
+  .field textarea{resize:vertical;min-height:120px;max-width:100%}
+  .field input::placeholder,.field textarea::placeholder{color:#a0a8b8}
+  .field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(47,91,234,.12)}
+
+  .submit{
+    width:100%;margin-top:6px;padding:16px;border:none;border-radius:14px;cursor:pointer;
+    background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:1rem;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:background .18s,transform .12s,box-shadow .18s;
+    box-shadow:0 8px 20px rgba(47,91,234,.28);
+  }
+  .submit:hover{background:#2548c9}
+  .submit:active{transform:scale(.99)}
+  .submit:disabled{opacity:.7;cursor:wait}
+  .submit svg{width:18px;height:18px;flex:none}
+  .note{text-align:center;font-size:.8rem;color:#8a93a6;margin-top:14px}
+
+  /* Success */
+  .success{display:none;text-align:center;padding:60px 10px}
+  .success.show{display:block;animation:rise .5s ease both}
+  .check{width:68px;height:68px;border-radius:50%;background:#e8f7ee;color:var(--ok);display:grid;place-items:center;margin:0 auto 20px}
+  .check svg{width:32px;height:32px}
+  .success h3{font-size:1.4rem;letter-spacing:-.02em;margin-bottom:8px}
+  .success p{color:var(--muted);max-width:340px;margin:0 auto 22px}
+  .again{background:none;border:1.5px solid var(--line);border-radius:12px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink);transition:border-color .18s,color .18s}
+  .again:hover{border-color:var(--accent);color:var(--accent)}
+  .error{display:none;margin-top:12px;font-size:.88rem;color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:10px 12px}
+  .error.show{display:block}
+
+  /* Tablette et mobile : le panneau passe au-dessus du formulaire */
+  @media (max-width:860px){
+    body{align-items:flex-start}
+    .shell{grid-template-columns:minmax(0,1fr);max-width:640px}
+    .side{padding:30px 26px;gap:22px}
+    .links{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .main{padding:30px 26px}
+  }
+  @media (max-width:480px){
+    body{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-top:max(12px,env(safe-area-inset-top))}
+    .shell{border-radius:22px}
+    .side{padding:26px 20px}
+    .main{padding:26px 18px}
+    .services,.row{grid-template-columns:minmax(0,1fr)}
+    .row{gap:0}
+    .links{grid-template-columns:minmax(0,1fr)}
+    .main h2{font-size:1.3rem}
+  }
+  @media (max-width:340px){
+    .side{padding:22px 16px}
+    .main{padding:22px 14px}
+    .brand{letter-spacing:.06em}
+  }
+  /* Téléphone en paysage : peu de hauteur */
+  @media (max-height:480px) and (orientation:landscape){
+    body{align-items:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){.shell,.success.show{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 360 320" aria-hidden="true"><g transform="translate(-110,-10)"><path d="M 195 280 C 180 300 215 305 230 275 L 390 110 C 435 60 475 35 450 25 C 420 30 375 70 197 278" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M 130 130 L 470 130" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/><path d="M 230 130 L 230 280" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/><path d="M 350 130 L 350 270 Q 350 285 365 285" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/></g></svg>
+      </div>
+      CRYPT
+    </div>
+
+    <div>
+      <h1>Parlons de votre projet.</h1>
+      <p>Logiciels, sites web, vidéos professionnelles et intelligence artificielle : décrivez votre besoin, nous vous répondons.</p>
+    </div>
+
+    <div>
+      <div class="prod-title">Nos produits</div>
+      <ul class="links">
+        <li><a data-key="llink"><span>Llink</span><span class="st">Bientôt</span></a></li>
+        <li><a data-key="classnet"><span>ClassNet</span><span class="st">Bientôt</span></a></li>
+        <li><a data-key="sokomaster"><span>SokoMaster</span><span class="st">Bientôt</span></a></li>
+        <li><a data-key="crypt"><span>CRYPT D&amp;V</span><span class="st">Bientôt</span></a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="formView">
+      <h2>Contacter CRYPT</h2>
+      <p class="sub">Remplissez le formulaire, cela prend moins d'une minute.</p>
+
+      <form id="contactForm" action="#" method="POST" novalidate>
+        <span class="label" id="serviceLabel">Service concerné</span>
+        <div class="services" role="radiogroup" aria-labelledby="serviceLabel">
+          <label class="service">
+            <input type="radio" name="service" value="CRYPT D&V (Site web / Vidéo pro)" checked>
+            <div class="box"><strong>CRYPT D&amp;V</strong><span>Site web / Vidéo pro</span></div>
+          </label>
+          <label class="service">
+            <input type="radio" name="service" value="ClassNet (Gestion scolaire)">
+            <div class="box"><strong>ClassNet</strong><span>Gestion scolaire</span></div>
+          </label>
+          <label class="service">
+            <input type="radio" name="service" value="SokoMaster (Gestion de stock)">
+            <div class="box"><strong>SokoMaster</strong><span>Gestion de stock</span></div>
+          </label>
+          <label class="service">
+            <input type="radio" name="service" value="Llink (Intégration IA)">
+            <div class="box"><strong>Llink</strong><span>Intégration IA</span></div>
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label class="label" for="name">Nom ou entreprise</label>
+            <input type="text" id="name" name="name" required autocomplete="name" placeholder="Ex : École Les Étoiles">
+          </div>
+          <div class="field">
+            <label class="label" for="email">Adresse e-mail</label>
+            <input type="email" id="email" name="email" required autocomplete="email" placeholder="contact@domaine.com">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="message">Description du projet</label>
+          <textarea id="message" name="message" required placeholder="Expliquez vos besoins, votre contexte et vos délais…"></textarea>
+        </div>
+
+        <button type="submit" class="submit" id="submitBtn">
+          <span id="btnText">Envoyer le message</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+        </button>
+        <div class="error" id="errorBox" role="alert"></div>
+        <p class="note">Vos informations restent confidentielles.</p>
+      </form>
+    </div>
+
+    <div class="success" id="successView" role="status">
+      <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h3>Message envoyé</h3>
+      <p>Merci pour votre confiance. Nous revenons vers vous très bientôt.</p>
+      <button type="button" class="again" id="againBtn">Envoyer un autre message</button>
+    </div>
+  </main>
+
+</div>
+
+<script>
+  // 1) Liens des produits : collez l'adresse de chaque produit quand il est prêt.
+  //    Vide = « Bientôt » et la carte n'est pas cliquable.
+  const LINKS = {
+    llink: "https://ll-one-self.vercel.app",
+    classnet: "",
+    sokomaster: "",
+    crypt: ""
+  };
+
+  // 2) Adresse du service qui reçoit les messages (ex : Formspree, Getform, ou votre API).
+  //    Tant qu'elle est vide, le formulaire affiche la confirmation sans rien envoyer.
+  const FORM_ENDPOINT = "";
+
+  document.querySelectorAll(".links a").forEach((a) => {
+    const url = LINKS[a.dataset.key];
+    if (url) {
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.classList.add("live");
+      a.querySelector(".st").innerHTML = 'Ouvrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+    }
+  });
+
+  const form = document.getElementById("contactForm");
+  const btn = document.getElementById("submitBtn");
+  const btnText = document.getElementById("btnText");
+  const errorBox = document.getElementById("errorBox");
+  const formView = document.getElementById("formView");
+  const successView = document.getElementById("successView");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    errorBox.classList.remove("show");
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    btn.disabled = true;
+    btnText.textContent = "Envoi en cours…";
+    try {
+      if (FORM_ENDPOINT) {
+        const res = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Accept": "application/json" }, body: new FormData(form) });
+        if (!res.ok) throw new Error("Erreur serveur");
+      }
+      formView.style.display = "none";
+      successView.classList.add("show");
+    } catch (err) {
+      errorBox.textContent = "L'envoi a échoué. Vérifiez votre connexion et réessayez.";
+      errorBox.classList.add("show");
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = "Envoyer le message";
+    }
+  });
+
+  document.getElementById("againBtn").addEventListener("click", () => {
+    form.reset();
+    successView.classList.remove("show");
+    formView.style.display = "";
+  });
+</script>
+</body>
+</html>
