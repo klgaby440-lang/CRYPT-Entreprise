@@ -14,7 +14,7 @@ Une liaison porte sur le couple `application + identifiant du compte local`. Une
 
 ## Connexion fédérée
 
-OAuth Authorization Code + PKCE S256, redirect URI stricte, state, nonce, code à usage unique et échange serveur-à-serveur. Les jetons sont limités à l'audience du client. L'application locale retrouve le compte local associé à l'INK ID. Si aucun compte local n'existe, une création JIT est possible seulement lorsque `allow_auto_provision` est activé dans le client applicatif.
+OAuth Authorization Code + PKCE S256, redirect URI stricte, state, nonce, code à usage unique et échange serveur-à-serveur. Les jetons sont limités à l'audience du client. L'application locale retrouve le compte local associé à l'INK ID. Si aucun compte local n'existe, une création JIT est possible seulement lorsque `allow_auto_provision` est activé dans le client applicatif ; son backend rattache ensuite le profil créé via `/api/v1/integrations/auto-link`, en présentant le jeton d'accès de cette application et son secret de service.
 
 ## Séparation des produits
 
@@ -28,6 +28,7 @@ Think conserve les paiements et portefeuilles. Llink conserve son environnement 
 - Code de liaison à durée limitée et consommation unique.
 - Contraintes uniques côté base pour l'INK ID, l'e-mail, le téléphone et le compte applicatif rattaché.
 - L'INK ID seul ne donne jamais accès à un compte.
+- La connexion par téléphone reste désactivée tant que le numéro n'a pas été vérifié via le fournisseur SMS.
 - Les applications doivent garder leurs clés de service côté serveur.
 
 ## Compatibilité Think
