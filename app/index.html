@@ -53,12 +53,12 @@
         </div>
         <div class="field"><label for="registerPassword">Mot de passe (10 caractères minimum)</label><input id="registerPassword" type="password" autocomplete="new-password" minlength="10" required></div>
         <button class="btn primary full" type="submit">Créer mon compte CRYPT</button>
-        <p class="fine">Un code de vérification sera envoyé à votre adresse e-mail. Votre INK ID sera attribué par le serveur.</p>
+        <p class="fine">Mode provisoire : utilisez le code universel 1969. La vérification réelle de l’adresse e-mail sera configurée ultérieurement. Votre INK ID sera attribué par le serveur.</p>
       </form>
       <div id="authNotice" class="notice"></div>
       <div id="verifyBox" class="verifybox hidden">
-        <h3>Vérifiez votre adresse e-mail</h3><p>Entrez le code à 6 chiffres reçu par e-mail.</p>
-        <form id="verifyForm"><div class="field"><label for="verifyCode">Code de vérification</label><input id="verifyCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div><button class="btn primary full" type="submit">Vérifier et activer</button></form>
+        <h3>Activez votre compte CRYPT</h3><p>En attendant la configuration des e-mails, saisissez le code temporaire universel <b>1969</b>. Cette étape n’atteste pas encore que l’adresse e-mail vous appartient.</p>
+        <form id="verifyForm"><div class="field"><label for="verifyCode">Code temporaire</label><input id="verifyCode" inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="4" pattern="[0-9]{4}" placeholder="1969" required></div><button class="btn primary full" type="submit">Activer mon compte</button></form>
         <button class="btn secondary full" id="resendVerifyBtn" type="button">Renvoyer le code</button>
       </div>
     </article>
@@ -133,10 +133,8 @@ $('#registerForm').addEventListener('submit',async e=>{
   try{
     const data=await api('/api/v1/auth/register',{method:'POST',body:JSON.stringify({full_name:$('#fullName').value,email:$('#registerEmail').value,phone:$('#registerPhone').value,password:$('#registerPassword').value,country:$('#country').value,preferred_currency:$('#currency').value})});
     pendingEmail=$('#registerEmail').value;$('#verifyBox').classList.remove('hidden');
-    let msg=data.message||'Compte créé. Vérifiez votre adresse e-mail.';
-    if(!data.verification_email_sent)msg+=' Attention : CRYPT n’a pas pu envoyer le code. Le serveur SMTP doit être configuré dans Render avant de pouvoir vérifier ce compte.';
-    if(data.development_verification_code)msg+=' Code de développement : '+data.development_verification_code;
-    notice(n,msg,data.verification_email_sent?'good':'bad');
+    const msg=data.message||'Compte créé. Utilisez le code temporaire 1969 pour activer votre compte.';
+    notice(n,msg,'good');
   }catch(err){notice(n,err.message,'bad')}
 });
 $('#verifyForm').addEventListener('submit',async e=>{
