@@ -90,7 +90,7 @@ Le service expose un parcours OAuth Authorization Code + PKCE S256 :
 - `/oauth/userinfo`
 - `/oauth/introspect`
 
-Chaque produit doit enregistrer ses redirect URI exactes, vérifier `state`, `nonce`, PKCE et audience, et traiter l'INK ID comme identifiant stable. En cas d'absence de compte local, seul un produit ayant explicitement activé `allow_auto_provision` peut créer un profil local après authentification CRYPT.
+Chaque produit doit enregistrer ses redirect URI exactes, vérifier `state`, `nonce`, PKCE et audience, et traiter l'INK ID comme identifiant stable. En cas d'absence de compte local, seul un produit ayant explicitement activé `allow_auto_provision` peut créer un profil local après authentification CRYPT. Après création, son backend rattache le nouveau profil via `POST /api/v1/integrations/auto-link`, avec le jeton d'accès de ce client, son secret serveur et l'INK ID du jeton. L'opération est idempotente pour le même couple identité/compte applicatif.
 
 ## API principale
 
@@ -104,12 +104,13 @@ Chaque produit doit enregistrer ses redirect URI exactes, vérifier `state`, `no
 - `POST /api/v1/links/claim`
 - `DELETE /api/v1/links/{link_id}`
 - `POST /api/v1/integrations/link-challenges`
+- `POST /api/v1/integrations/auto-link`
 - `POST /api/v1/admin/apps`
 
 ## Limites de cette première version
 
 - Le serveur et le portail de compte sont préparés ; la base PostgreSQL et les variables Render seront configurées au moment de créer le service.
-- La vérification e-mail est prête via SMTP. Le branchement d'un fournisseur SMS reste à choisir pour vérifier les numéros de téléphone.
+- La vérification e-mail est prête via SMTP. Le branchement d'un fournisseur SMS reste à choisir pour vérifier les numéros de téléphone ; jusque-là, le téléphone n'est pas accepté comme identifiant de connexion.
 - Les produits doivent encore implémenter leur côté intégration (création des codes de liaison, callbacks OAuth, vérification de jetons et provisionnement local). CRYPT ne peut pas vérifier un compte applicatif sans coopération de son serveur.
 - La migration des comptes Think existants doit être exécutée après sauvegarde et audit de la base Think, pas en copiant ou en fusionnant aveuglément les utilisateurs.
 - Cette version est un socle d'identité en ligne ; elle ne prétend pas rendre l'inscription ou la connexion initiale disponibles sans réseau. L'Offline First de ManageInk reste une étape distincte.
