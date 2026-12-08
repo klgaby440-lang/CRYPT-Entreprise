@@ -215,20 +215,48 @@ function statusLabel(status){
 }
 function productSummary(app){
   const m=app.metrics||{};
+  const wallet=m.credit_totals||{};
   const common={
-   Llink:[['Portefeuilles scannés',m.wallets_scanned],['Crédits utilisés',m.usage_credits_scanned],['Crédits achetés',m.purchased_credits_scanned]],
+   Llink:[
+    ['Portefeuilles analysés',m.wallets_scanned],
+    ['Crédits Online disponibles',wallet.online_balance],
+    ['Crédits Offline disponibles',wallet.offline_balance],
+    ['Crédits gratuits du jour',wallet.daily_free_balance],
+    ['Crédits réservés',Number(wallet.reserved_online||0)+Number(wallet.reserved_free||0)],
+    ['Crédits en dette',wallet.credit_debt],
+    ['Transactions de consommation',m.usage_transactions_scanned],
+    ['Crédits consommés',m.usage_credits_scanned],
+    ['Achats de crédits',m.purchase_grants_scanned],
+    ['Crédits achetés',m.purchased_credits_scanned]
+   ],
    Think:[['Comptes',m.users_total],['Comptes actifs',m.users_active],['Paiements acceptés',m.payments_accepted],['Paiements en attente',m.payments_pending]],
    ManageInk:[['Boutiques actives',m.stores_active],['Utilisateurs actifs',m.unique_active_users],['Articles distincts',m.unique_products],['Ventes',m.sales_count_total],['Achats',m.purchase_count_total],['Dettes ouvertes',m.open_debts_count_total]],
    ClassInk:[['Établissements',m.schools],['Enseignants',m.teachers],['Élèves',m.students],['Appareils actifs',m.devices_online],['Événements · 24 h',m.events_24h],['Erreurs · 24 h',m.errors_24h]]
   };
   return (common[app.name]||[]).filter(([,value])=>value!==undefined&&value!==null);
 }
+function productManagementLabel(app){
+  if(app.management==='connected')return statusLabel(app.status);
+  if(app.management==='not_configured')return 'Données non configurées';
+  if(app.management==='unavailable')return 'Données non accessibles';
+  if(app.management==='read_only')return 'Lecture seule';
+  return statusLabel(app.status);
+}
+function productMessage(app){
+  let message=app.management_message||app.message||'';
+  const m=app.metrics||{};
+  if(app.name==='Llink'&&(m.wallets_truncated||m.usage_transactions_truncated||m.purchase_grants_truncated)){
+    message += (message?' · ':'')+'Lecture partielle : au moins une collection dépasse la limite de 5 000 documents.';
+  }
+  return message;
+}
 function renderProductOverview(apps){
   const box=$('#productOverviewCards');
   if(!box)return;
   box.innerHTML=(apps||[]).map(app=>{
    const facts=productSummary(app).map(([label,value])=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span class="muted">'+esc(label)+'</span><b>'+Number(value||0).toLocaleString('fr-FR')+'</b></div>').join('');
-   return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">'+esc(app.name)+'</h2>'+pill(statusLabel(app.status),statusClass(app.status))+'</div><p class="muted" style="font-size:11px;margin:7px 0">'+esc(app.message||'')+'</p>'+(facts||'<div class="empty">Indicateurs indisponibles ou non configurés.</div>')+'</article>';
+   const connected=app.management==='connected';
+   return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">'+esc(app.name)+'</h2>'+pill(productManagementLabel(app),connected?statusClass(app.status):'warn')+'</div><p class="muted" style="font-size:11px;margin:7px 0">'+esc(productMessage(app))+'</p>'+(facts||'<div class="empty">Indicateurs indisponibles ou non configurés.</div>')+'</article>';
   }).join('');
 }
 async function loadOverview(){
@@ -350,11 +378,24 @@ $('#runSql').addEventListener('click',async()=>{const btn=$('#runSql');btn.disab
 
 let ecosystemData=null, identities=[], selectedIdentity=null, selectedLlinkData=null;
 function statusClass(status){return status==='online'?'ok':status==='degraded'?'warn':status==='offline'?'bad':'';}
-function metricRows(metrics){
+function metricRows(metrics,appName){
   const rows=Object.entries(metrics||{}).filter(([key,value])=>
-   key!=='modules'&&key!=='commercial_by_currency'&&value!==null&&value!==undefined&&typeof value!=='object'
+   key!=='modules'&&key!=='commercial_by_currency'&&key!=='credit_totals'&&value!==null&&value!==undefined&&typeof value!=='object'
   );
-  return rows.slice(0,10).map(([key,value])=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><span class="muted">'+esc(key.replaceAll('_',' '))+'</span><b>'+esc(value)+'</b></div>').join('');
+  if(appName==='Llink'){
+   const wallet=metrics.credit_totals||{};
+   for(const [key,label] of [
+    ['online_balance','Crédits Online disponibles'],
+    ['offline_balance','Crédits Offline disponibles'],
+    ['daily_free_balance','Crédits gratuits du jour'],
+    ['reserved_online','Crédits Online réservés'],
+    ['reserved_free','Crédits gratuits réservés'],
+    ['credit_debt','Crédits en dette']
+   ]){
+    if(wallet[key]!==undefined&&wallet[key]!==null)rows.push([label,wallet[key]]);
+   }
+  }
+  return rows.slice(0,20).map(([key,value])=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><span class="muted">'+esc(key.replaceAll('_',' '))+'</span><b>'+esc(value)+'</b></div>').join('');
 }
 function renderEcosystem(data){
   ecosystemData=data;
@@ -362,13 +403,13 @@ function renderEcosystem(data){
   $('#ecosystemCards').innerHTML=apps.map(app=>'<article class="card kpi"><small>'+esc(app.name)+'</small><strong>'+pill(statusLabel(app.status),statusClass(app.status))+'</strong><em>'+esc(app.message||'')+'</em></article>').join('');
   $('#ecosystemDetails').innerHTML=apps.map(app=>{
    const metrics=app.metrics||{};
-   const labels=metricRows(metrics);
+   const labels=metricRows(metrics,app.name);
    const modules=metrics.modules||{};
    const moduleRows=Object.entries(modules).map(([key,module])=>{
     const facts=[['Sessions',module.devices_total],['Actives · 5 min',module.devices_online],['Événements · 24 h',module.events_24h],['Erreurs · 24 h',module.errors_24h],['Réclamations ouvertes',module.open_tickets]].filter(([,v])=>v!==undefined&&v!==null).map(([label,value])=>'<span>'+esc(label)+' : <b>'+Number(value||0).toLocaleString('fr-FR')+'</b></span>').join(' · ');
     return '<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>'+esc(module.name||key)+'</b><div class="muted" style="font-size:11px;margin-top:4px">'+(facts||'Indicateurs indisponibles')+'</div></div>';
    }).join('');
-   return '<article class="card"><div class="row" style="justify-content:space-between"><h2>'+esc(app.name)+'</h2>'+pill(app.management==='connected'?'Données connectées':app.management==='read_only'?'Lecture seule':app.management==='not_configured'?'Configuration requise':statusLabel(app.status),app.management==='connected'||app.status==='online'?'ok':'warn')+'</div><div class="muted" style="font-size:11px;margin-bottom:8px">'+esc(app.message||'')+'</div>'+(labels||'<div class="empty">Aucune statistique détaillée disponible.</div>')+(moduleRows?'<h3 style="margin:14px 0 4px">Modules ClassInk</h3>'+moduleRows:'')+'</article>';
+   return '<article class="card"><div class="row" style="justify-content:space-between"><h2>'+esc(app.name)+'</h2>'+pill(productManagementLabel(app),app.management==='connected'?statusClass(app.status):'warn')+'</div><div class="muted" style="font-size:11px;margin-bottom:8px">'+esc(productMessage(app))+'</div>'+(labels||'<div class="empty">Aucune statistique détaillée disponible.</div>')+(moduleRows?'<h3 style="margin:14px 0 4px">Modules ClassInk</h3>'+moduleRows:'')+'</article>';
   }).join('');
 }
 async function loadEcosystem(){

@@ -20,3 +20,22 @@ def test_crypt_console_overview_and_manageink_commerce_views_are_present():
     assert "inventory_purchase_value" in html
     assert "inventory_sale_value" in html
     assert "devices_online" in html
+
+
+
+def test_crypt_console_renders_llink_wallet_balances_usage_and_purchase_metrics():
+    html = (Path(__file__).resolve().parents[1] / "console" / "index.html").read_text(encoding="utf-8")
+    for token in (
+        "m.credit_totals||{}",
+        "wallet.online_balance",
+        "wallet.offline_balance",
+        "wallet.daily_free_balance",
+        "wallet.credit_debt",
+        "m.usage_transactions_scanned",
+        "m.usage_credits_scanned",
+        "m.purchase_grants_scanned",
+        "m.purchased_credits_scanned",
+        "app.management_message",
+        "wallets_truncated",
+    ):
+        assert token in html
