@@ -411,6 +411,12 @@ def home():
     return FileResponse(FRONTEND, media_type="text/html")
 
 
+@app.get("/api/wake", include_in_schema=False)
+def wake():
+    # Liveness ping only; do not touch PostgreSQL or business data.
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/api/health")
 def health():
     try:

@@ -194,3 +194,12 @@ def test_unverified_phone_cannot_be_used_to_sign_in():
     })
     assert failed.status_code == 401
     client.close()
+
+
+def test_noop_wake_endpoint_does_not_require_database():
+    from fastapi.testclient import TestClient
+    import main
+
+    with TestClient(main.app) as client:
+        response = client.get("/api/wake")
+        assert response.status_code == 204
