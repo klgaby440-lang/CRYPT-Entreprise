@@ -20,7 +20,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, UniqueConstraint, create_engine, select
 from sqlalchemy.exc import IntegrityError
@@ -409,6 +409,12 @@ def home():
     if not FRONTEND.is_file():
         raise HTTPException(status_code=503, detail="Interface CRYPT indisponible.")
     return FileResponse(FRONTEND, media_type="text/html")
+
+
+@app.get("/api/wake", include_in_schema=False)
+def wake():
+    # Liveness ping only; do not touch PostgreSQL or business data.
+    return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/health")
