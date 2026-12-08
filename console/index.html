@@ -38,6 +38,7 @@
       <button data-page="identities">Identités INK</button>
       <button data-page="finance">Finances & crédits</button>
       <button data-page="soko">Soko Market</button>
+      <button data-page="manageink">ManageInk · Boutiques</button>
       <button data-page="schools">Comptes PrimeInk</button>
       <button data-page="devices">Appareils & sessions</button>
       <button data-page="events">Activité & erreurs</button>
@@ -95,6 +96,15 @@
           <article class="card"><h2>Ventes récentes</h2><div class="table-wrap"><table><thead><tr><th>Vente</th><th>Compte</th><th>Montant</th><th>Date</th></tr></thead><tbody id="sokoSalesBody"></tbody></table></div></article>
         </div>
         <div class="notice" style="margin-top:14px">Les données Soko sont exposées en lecture seule. La modification du stock, des produits ou des comptes vendeurs devra rester dans Soko Market.</div>
+      </section>
+
+      <section class="page" id="page-manageink">
+        <div class="page-head"><div><h1>ManageInk · Vue agrégée des boutiques</h1><p>Catalogue et tarifs consolidés, sans nom de propriétaire, identifiant de boutique ni identité des employés.</p></div><button class="btn secondary" id="refreshManageInk">Actualiser</button></div>
+        <div class="grid kpis" id="manageInkKpis"></div>
+        <div class="notice">Confidentialité : cette page regroupe les données de toutes les boutiques actives. Elle ne fournit aucun lien permettant d'associer un produit à une boutique ou à son propriétaire. Les prix d'achat et de vente sont des statistiques agrégées par nom d'article et devise.</div>
+        <div class="toolbar"><input id="manageInkSearch" placeholder="Filtrer les articles par nom…"></div>
+        <article class="card"><div class="table-wrap"><table><thead><tr><th>Article</th><th>Devise</th><th>Boutiques</th><th>Quantité totale</th><th>Prix achat moyen</th><th>Fourchette achat</th><th>Prix vente moyen</th><th>Fourchette vente</th><th>Stocks bas</th></tr></thead><tbody id="manageInkProductsBody"><tr><td colspan="9" class="muted">Ouvre cette page pour charger les agrégats ManageInk.</td></tr></tbody></table></div></article>
+        <p class="muted" id="manageInkPrivacyNote" style="font-size:11px;margin-top:12px"></p>
       </section>
 
       <section class="page" id="page-schools">
@@ -182,7 +192,7 @@
 'use strict';
 (()=>{
 const API='https://class-net-p.onrender.com', $=s=>document.querySelector(s);
-let token=null,schools=[],devices=[],events=[],tickets=[],schema=[];
+let token=null,schools=[],devices=[],events=[],tickets=[],schema=[],manageInkProducts=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when=v=>v?new Date(v).toLocaleString('fr-FR'):'—';
 const pill=(value,cls='')=>'<span class="pill '+cls+'">'+esc(value)+'</span>';
@@ -198,7 +208,7 @@ function go(page){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));
  document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  $('#title').textContent=({overview:"Vue d'ensemble",ecosystem:"Écosystème CRYPT",identities:"Identités INK",finance:"Finances & crédits",soko:"Soko Market",schools:"Comptes PrimeInk",devices:"Appareils & sessions",events:"Activité & erreurs",tickets:"Réclamations",database:"Explorateur de base"})[page]||page;
- ({overview:loadOverview,ecosystem:loadEcosystem,identities:loadIdentities,finance:loadFinance,soko:loadSoko,schools:loadSchools,devices:loadDevices,events:loadEvents,tickets:loadTickets,database:loadSchema})[page]?.();
+ ({overview:loadOverview,ecosystem:loadEcosystem,identities:loadIdentities,finance:loadFinance,soko:loadSoko,schools:loadSchools,devices:loadDevices,events:loadEvents,tickets:loadTickets,database:loadSchema,manageink:loadManageInk})[page]?.();
 }
 function logout(show=true){token=null;window.__CRYPT_ADMIN_TOKEN__=null;schools=[];devices=[];events=[];tickets=[];$('#shell').style.display='none';$('#auth').classList.remove('hidden');$('#adminKey').value='';if(show)$('#loginError').textContent='Session fermée.';}
 $('#loginForm').addEventListener('submit',async e=>{
@@ -392,6 +402,43 @@ async function loadFinance(){
   $('#llinkCreditTotals').innerHTML=Object.entries(ltotals).map(([k,v])=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:7px 0"><span class="muted">'+esc(k.replaceAll('_',' '))+'</span><b>'+esc(v)+'</b></div>').join('')||'<div class="empty">Portefeuille Llink non connecté.</div>';
  }catch(e){$('#financeKpis').innerHTML='<div class="error">'+esc(e.message)+'</div>';}
 }
+
+
+function formatPrice(value,currency){
+ if(value===null||value===undefined||!Number.isFinite(Number(value)))return '—';
+ return Number(value).toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+esc(currency||'');
+}
+function renderManageInkProducts(){
+ const term=$('#manageInkSearch').value.trim().toLowerCase();
+ const rows=manageInkProducts.filter(x=>(x.name||'').toLowerCase().includes(term));
+ $('#manageInkProductsBody').innerHTML=rows.length?rows.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.currency)+'</td><td>'+Number(p.shops_count||0).toLocaleString('fr-FR')+'</td><td>'+Number(p.quantity_total||0).toLocaleString('fr-FR')+'</td><td>'+formatPrice(p.purchase_price_average,p.currency)+'</td><td>'+formatPrice(p.purchase_price_min,p.currency)+' – '+formatPrice(p.purchase_price_max,p.currency)+'</td><td>'+formatPrice(p.sale_price_average,p.currency)+'</td><td>'+formatPrice(p.sale_price_min,p.currency)+' – '+formatPrice(p.sale_price_max,p.currency)+'</td><td>'+Number(p.low_stock_records||0).toLocaleString('fr-FR')+'</td></tr>').join(''):'<tr><td colspan="9" class="empty">Aucun article correspondant.</td></tr>';
+}
+async function loadManageInk(){
+ $('#manageInkProductsBody').innerHTML='<tr><td colspan="9" class="muted">Connexion sécurisée à ManageInk…</td></tr>';
+ try{
+  const r=await api('/api/crypt-console/manageink/overview');
+  const d=r.data||{};
+  manageInkProducts=Array.isArray(d.products)?d.products:[];
+  const items=[
+   ['Boutiques actives',d.stores_active],
+   ['Utilisateurs actifs uniques',d.unique_active_users],
+   ['Employés / adhésions',d.active_memberships],
+   ['Appareils vus en 5 min',d.devices_seen_last_5m],
+   ['Articles distincts',d.unique_products],
+   ['Articles enregistrés',d.product_records],
+   ['Quantité totale',manageInkProducts.reduce((sum,p)=>sum+Number(p.quantity_total||0),0)],
+   ['Sauvegardes de snapshots',d.server_snapshot_backups]
+  ];
+  $('#manageInkKpis').innerHTML=items.map(([a,b])=>'<article class="card kpi"><small>'+esc(a)+'</small><strong>'+Number(b||0).toLocaleString('fr-FR')+'</strong><em>Calcul agrégé · ManageInk</em></article>').join('');
+  $('#manageInkPrivacyNote').textContent=(d.privacy||'Vue agrégée sans informations personnelles.')+' Dernière actualisation : '+when(d.generated_at)+'. Snapshots illisibles : '+Number(d.unreadable_snapshots||0)+'.';
+  renderManageInkProducts();
+ }catch(e){
+  $('#manageInkProductsBody').innerHTML='<tr><td colspan="9" class="error">'+esc(e.message||'Connexion ManageInk indisponible.')+'</td></tr>';
+  $('#manageInkKpis').innerHTML='<div class="error">'+esc(e.message||'Connexion ManageInk indisponible.')+'</div>';
+  $('#manageInkPrivacyNote').textContent='Vérifie la connexion sécurisée et la disponibilité du service.';
+ }
+}
+
 async function loadSoko(){
  $('#sokoProductsBody').innerHTML='<tr><td colspan="5" class="muted">Chargement…</td></tr>';
  try{
@@ -436,6 +483,8 @@ $('#toggleLlinkStatus').addEventListener('click',async()=>{
 });
 $('#refreshFinance').addEventListener('click',loadFinance);
 $('#refreshSoko').addEventListener('click',loadSoko);
+$('#refreshManageInk').addEventListener('click',loadManageInk);
+$('#manageInkSearch').addEventListener('input',renderManageInkProducts);
 
   window.addEventListener('pagehide',()=>{token=null;schools=[];devices=[];events=[];tickets=[];schema=[];});
   window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
