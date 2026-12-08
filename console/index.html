@@ -464,10 +464,28 @@ async function loadManageInk(){
    ['Articles distincts',d.unique_products],
    ['Articles enregistrés',d.product_records],
    ['Quantité totale',manageInkProducts.reduce((sum,p)=>sum+Number(p.quantity_total||0),0)],
-   ['Sauvegardes de snapshots',d.server_snapshot_backups]
+   ['Sauvegardes de snapshots',d.server_snapshot_backups],
+   ['Ventes enregistrées',d.sales_count_total],
+   ['Achats enregistrés',d.purchase_count_total],
+   ['Dettes ouvertes',d.open_debts_count_total]
   ];
   $('#manageInkKpis').innerHTML=items.map(([a,b])=>'<article class="card kpi"><small>'+esc(a)+'</small><strong>'+Number(b||0).toLocaleString('fr-FR')+'</strong><em>Calcul agrégé · ManageInk</em></article>').join('');
   $('#manageInkPrivacyNote').textContent=(d.privacy||'Vue agrégée sans informations personnelles.')+' Dernière actualisation : '+when(d.generated_at)+'. Snapshots illisibles : '+Number(d.unreadable_snapshots||0)+'.';
+  const commerce=d.commercial_by_currency||{};
+  const currencies=Object.entries(commerce);
+  $('#manageInkCommerce').innerHTML=currencies.length
+   ? '<div class="table-wrap"><table><thead><tr><th>Devise</th><th>Ventes</th><th>Montant ventes</th><th>Achats</th><th>Montant achats</th><th>Dettes ouvertes</th><th>Reste dû</th><th>Stock · coût d’achat</th><th>Stock · valeur de vente</th></tr></thead><tbody>'+
+      currencies.map(([currency,v])=>'<tr><td><b>'+esc(currency)+'</b></td>'+
+       '<td>'+Number(v.sales_count||0).toLocaleString('fr-FR')+'</td>'+
+       '<td>'+formatPrice(v.sales_amount,currency)+'</td>'+
+       '<td>'+Number(v.purchase_count||0).toLocaleString('fr-FR')+'</td>'+
+       '<td>'+formatPrice(v.purchase_amount,currency)+'</td>'+
+       '<td>'+Number(v.open_debts_count||0).toLocaleString('fr-FR')+'</td>'+
+       '<td>'+formatPrice(v.open_debt_amount,currency)+'</td>'+
+       '<td>'+formatPrice(v.inventory_purchase_value,currency)+'</td>'+
+       '<td>'+formatPrice(v.inventory_sale_value,currency)+'</td></tr>').join('')+
+     '</tbody></table></div>'
+   : '<div class="empty">Aucune donnée commerciale agrégée disponible.</div>';
   renderManageInkProducts();
  }catch(e){
   $('#manageInkProductsBody').innerHTML='<tr><td colspan="9" class="error">'+esc(e.message||'Connexion ManageInk indisponible.')+'</td></tr>';
