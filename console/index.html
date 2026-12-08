@@ -207,7 +207,7 @@ async function api(path,options={}){
 function go(page){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));
  document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
- $('#title').textContent=({overview:"Vue d'ensemble",ecosystem:"Écosystème CRYPT",identities:"Identités INK",finance:"Finances & crédits",soko:"Soko Market",schools:"Comptes PrimeInk",devices:"Appareils & sessions",events:"Activité & erreurs",tickets:"Réclamations",database:"Explorateur de base"})[page]||page;
+ $('#title').textContent=({overview:"Vue d'ensemble",ecosystem:"Écosystème CRYPT",identities:"Identités INK",finance:"Finances & crédits",soko:"Soko Market",manageink:"ManageInk · Boutiques",schools:"Comptes PrimeInk",devices:"Appareils & sessions",events:"Activité & erreurs",tickets:"Réclamations",database:"Explorateur de base"})[page]||page;
  ({overview:loadOverview,ecosystem:loadEcosystem,identities:loadIdentities,finance:loadFinance,soko:loadSoko,schools:loadSchools,devices:loadDevices,events:loadEvents,tickets:loadTickets,database:loadSchema,manageink:loadManageInk})[page]?.();
 }
 function logout(show=true){token=null;window.__CRYPT_ADMIN_TOKEN__=null;schools=[];devices=[];events=[];tickets=[];$('#shell').style.display='none';$('#auth').classList.remove('hidden');$('#adminKey').value='';if(show)$('#loginError').textContent='Session fermée.';}
