@@ -377,6 +377,10 @@ async function loadEcosystem(){
   catch(e){$('#ecosystemCards').innerHTML='<div class="error">'+esc(e.message)+'</div>';}
 }
 
+function renderIdentities(){
+ const rows=identities||[];
+ $('#identitiesBody').innerHTML=rows.length?rows.map(u=>'<tr><td class="code"><b>'+esc(u.crypt_id)+'</b></td><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td class="code">'+esc(u.think_id)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td><td><button class="btn secondary" data-identity="'+esc(u.crypt_id)+'">Détails</button></td></tr>').join(''):'<tr><td colspan="6" class="empty">Aucun compte trouvé.</td></tr>';
+}
 async function loadIdentities(){
  const q=$('#identitySearch').value.trim();
  if(q.length<3){$('#identitiesBody').innerHTML='<tr><td colspan="6" class="muted">Saisis au moins 3 caractères.</td></tr>';return;}
