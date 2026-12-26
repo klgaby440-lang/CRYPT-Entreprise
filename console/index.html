@@ -64,18 +64,35 @@
       </section>
 
       <section class="page" id="page-identities">
-        <div class="page-head"><div><h1>Identités CRYPT · INK ID</h1><p>Recherche des comptes Think et contrôle des accès aux produits liés.</p></div></div>
-        <div class="toolbar"><input id="identitySearch" placeholder="INK_XXXXXXXXXXXXXXX, THK-… ou e-mail"><button class="btn" id="identitySearchBtn">Rechercher</button></div>
-        <article class="card"><div class="table-wrap"><table><thead><tr><th>CRYPT ID</th><th>Nom</th><th>E-mail</th><th>Think ID</th><th>Compte Think</th><th>Action</th></tr></thead><tbody id="identitiesBody"><tr><td colspan="6" class="muted">Recherche un INK ID pour afficher les comptes liés.</td></tr></tbody></table></div></article>
+        <div class="page-head"><div><h1>Identités INK · Répertoire global</h1><p>Comptes CRYPT centraux, rattachements applicatifs vérifiés et comptes locaux non encore reliés.</p></div><button class="btn secondary" id="refreshIdentities">Actualiser</button></div>
+        <div class="toolbar"><input id="identitySearch" placeholder="INK ID, Think ID, e-mail ou nom"><button class="btn" id="identitySearchBtn">Rechercher</button><button class="btn secondary" id="identityShowAllBtn">Tout afficher</button></div>
+        <div class="grid kpis" id="identityKpis"></div>
+        <article class="card">
+          <div class="row" style="justify-content:space-between;align-items:center"><h2>Identités centrales et comptes liés</h2><span class="muted" id="identityPageInfo"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>INK ID</th><th>Nom</th><th>E-mail</th><th>Think ID</th><th>Produits associés</th><th>État CRYPT</th><th>Action</th></tr></thead><tbody id="identitiesBody"><tr><td colspan="7" class="muted">Chargement du répertoire global…</td></tr></tbody></table></div>
+          <div class="row" style="justify-content:center;margin-top:12px"><button class="btn secondary hidden" id="identityLoadMoreBtn">Charger plus</button></div>
+        </article>
+        <article class="card" style="margin-top:14px">
+          <div class="row" style="justify-content:space-between;align-items:center"><h2>Comptes Think non reliés à une identité INK</h2><span class="muted" id="thinkOrphanCount"></span></div>
+          <p class="muted" style="font-size:11px">Comptes locaux Think sans INK ID central correspondant. Ils restent séparés tant qu'une liaison n'est pas vérifiée.</p>
+          <div class="table-wrap"><table><thead><tr><th>Think ID</th><th>Nom</th><th>E-mail</th><th>État Think</th></tr></thead><tbody id="thinkOrphansBody"><tr><td colspan="4" class="muted">Chargement…</td></tr></tbody></table></div>
+        </article>
+        <article class="card" style="margin-top:14px">
+          <div class="row" style="justify-content:space-between;align-items:center"><h2>Comptes locaux ClassInk / PrimeInk non reliés</h2><span class="muted" id="classinkLocalCount"></span></div>
+          <p class="muted" style="font-size:11px">Établissements et enseignants locaux. Ils ne sont pas fusionnés à un INK ID sur la seule base de leur adresse e-mail.</p>
+          <div class="table-wrap"><table><thead><tr><th>Produit</th><th>Type</th><th>Identifiant local</th><th>Nom</th><th>E-mail</th><th>État</th></tr></thead><tbody id="classinkAccountsBody"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody></table></div>
+        </article>
         <article class="card hidden" id="identityDetail" style="margin-top:14px">
           <div class="row" style="justify-content:space-between"><h2>Détails de l'identité</h2><button class="btn secondary" id="closeIdentityDetail">Fermer</button></div>
           <div id="identityProfile" class="grid two"></div>
-          <h2 style="margin-top:18px">Portefeuille Llink</h2>
+          <h2 style="margin-top:18px">Comptes et boutiques associés</h2>
+          <div id="identityProducts" class="grid two"></div>
+          <h2 style="margin-top:18px">Portefeuille et présence Llink</h2>
           <div id="identityLlinkWallet"></div>
           <div class="row" style="margin-top:14px"><button class="btn secondary" id="toggleThinkStatus">Suspendre / réactiver Think</button><button class="btn secondary" id="toggleLlinkStatus">Suspendre / réactiver Llink</button></div>
           <div class="muted" id="identityActionStatus" style="font-size:11px;margin-top:8px"></div>
         </article>
-        <div class="notice" style="margin-top:14px">L'INK ID identifie le même compte central ; les autorisations et données de chaque produit restent séparées. Une suspension Think et une désactivation Firebase Llink sont deux actions distinctes.</div>
+        <div class="notice" style="margin-top:14px">L'INK ID reste l'identifiant central. Les comptes applicatifs ne sont rattachés que par un identifiant CRYPT ou une liaison vérifiée. Les mots de passe, secrets de service et profils scolaires d'élèves ne sont jamais exposés dans ce répertoire.</div>
       </section>
 
       <section class="page" id="page-finance">
@@ -89,9 +106,15 @@
       </section>
 
       <section class="page" id="page-manageink">
-        <div class="page-head"><div><h1>ManageInk · Vue agrégée des boutiques</h1><p>Catalogue et tarifs consolidés, sans nom de propriétaire, identifiant de boutique ni identité des employés.</p></div><button class="btn secondary" id="refreshManageInk">Actualiser</button></div>
+        <div class="page-head"><div><h1>ManageInk · Boutiques</h1><p>Répertoire des boutiques, propriétaires, membres INK et indicateurs commerciaux agrégés.</p></div><button class="btn secondary" id="refreshManageInk">Actualiser</button></div>
         <div class="grid kpis" id="manageInkKpis"></div>
-        <div class="notice">Confidentialité : les indicateurs sont agrégés. Aucun identifiant de boutique, propriétaire ou employé n'est exposé. Les montants sont ventilés par devise.</div>
+        <div class="notice">Répertoire réservé à l'administrateur CRYPT. Les données affichées se limitent aux références de boutique, INK ID du propriétaire/membres et indicateurs de statut ; coordonnées et données commerciales détaillées restent dans ManageInk.</div>
+        <article class="card" style="margin-bottom:14px">
+          <div class="row" style="justify-content:space-between;align-items:center"><h2>Boutiques ManageInk</h2><span class="muted" id="manageInkStoresInfo"></span></div>
+          <div class="toolbar"><input id="manageInkStoreSearch" placeholder="Rechercher une boutique, un store ID ou un INK ID"><button class="btn secondary" id="manageInkStoreSearchBtn">Filtrer</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Boutique</th><th>Store ID</th><th>Propriétaire INK</th><th>Devise</th><th>Membres actifs</th><th>Rattachements INK</th><th>État</th><th>Créée le</th></tr></thead><tbody id="manageInkStoresBody"><tr><td colspan="8" class="muted">Chargement du répertoire des boutiques…</td></tr></tbody></table></div>
+          <div class="row" style="justify-content:center;margin-top:12px"><button class="btn secondary hidden" id="manageInkStoresMoreBtn">Charger plus de boutiques</button></div>
+        </article>
         <article class="card" style="margin-bottom:14px"><h2>Activité commerciale par devise</h2><div id="manageInkCommerce"><div class="empty">Chargement des indicateurs commerciaux…</div></div></article>
         <div class="toolbar"><input id="manageInkSearch" placeholder="Filtrer les articles par nom…"></div>
         <article class="card"><div class="table-wrap"><table><thead><tr><th>Article</th><th>Devise</th><th>Boutiques</th><th>Quantité totale</th><th>Prix achat moyen</th><th>Fourchette achat</th><th>Prix vente moyen</th><th>Fourchette vente</th><th>Stocks bas</th></tr></thead><tbody id="manageInkProductsBody"><tr><td colspan="9" class="muted">Ouvre cette page pour charger les agrégats ManageInk.</td></tr></tbody></table></div></article>
