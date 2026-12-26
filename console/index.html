@@ -399,7 +399,10 @@ async function loadSchema(){if(schema.length)return renderSchema();try{const r=a
 function renderSchema(){const box=$('#schemaList');box.innerHTML=schema.map(t=>'<button data-table="'+esc(t.name)+'">'+esc(t.name)+' ('+t.columns.length+')</button>').join('');box.addEventListener('click',e=>{const b=e.target.closest('[data-table]');if(!b)return;const t=schema.find(x=>x.name===b.dataset.table);$('#sqlQuery').value='SELECT '+t.columns.slice(0,10).map(c=>'"'+c.name+'"').join(', ')+' FROM "'+t.name+'" LIMIT 50;';},{once:false});}
 $('#runSql').addEventListener('click',async()=>{const btn=$('#runSql');btn.disabled=true;$('#sqlError').textContent='';$('#sqlStatus').textContent='Exécution…';$('#sqlResult').innerHTML='';try{const r=await api('/api/crypt-console/db/query',{method:'POST',body:JSON.stringify({query:$('#sqlQuery').value})});$('#sqlStatus').textContent=r.rows.length+' ligne(s)'+(r.truncated?' · résultat tronqué à 100 lignes':'');const cols=r.columns||[];$('#sqlResult').innerHTML=cols.length?'<div class="table-wrap"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+r.rows.map(row=>'<tr>'+cols.map(c=>'<td class="detail">'+esc(typeof row[c]==='object'?JSON.stringify(row[c]):row[c])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<div class="empty">Aucun résultat.</div>';}catch(e){$('#sqlError').textContent=e.message;$('#sqlStatus').textContent='Requête refusée ou en erreur.';}finally{btn.disabled=false;}});
 
+
 let ecosystemData=null, identities=[], selectedIdentity=null, selectedLlinkData=null;
+let thinkAccounts=[], thinkOrphans=[], classinkLocalAccounts=[], manageInkDirectoryStores=[], llinkDirectoryMap={};
+let manageInkStores=[], manageInkStoreOffset=0, manageInkStoresHasMore=false;
 function statusClass(status){return status==='online'?'ok':status==='degraded'?'warn':status==='offline'?'bad':'';}
 function metricRows(metrics,appName){
   const rows=Object.entries(metrics||{}).filter(([key,value])=>
@@ -441,16 +444,107 @@ async function loadEcosystem(){
   catch(e){$('#ecosystemCards').innerHTML='<div class="error">'+esc(e.message)+'</div>';}
 }
 
+async function fetchAllPages(makeUrl, readRows, readPage, maxPages=20){
+ const all=[];let offset=0,complete=true;
+ for(let page=0;page<maxPages;page++){
+  const response=await api(makeUrl(offset));
+  all.push(...readRows(response));
+  const paging=readPage(response);
+  if(!paging?.has_more)break;
+  if(paging.next_offset===null||paging.next_offset===undefined){complete=false;break;}
+  offset=Number(paging.next_offset);
+  if(page===maxPages-1)complete=false;
+ }
+ return {rows:all,complete};
+}
+function manageInkShopRole(store,cryptId){
+ if(store.owner_crypt_id===cryptId)return 'Propriétaire';
+ const member=(store.members||[]).find(x=>x.crypt_id===cryptId);
+ return member?(member.role||'Membre'):'';
+}
+function identityProductBadges(user){
+ const names=new Set((user.linked_accounts||[]).map(x=>x.app_name||x.client_id).filter(Boolean));
+ if(user.think_account_found||user.think_id)names.add('Think');
+ const llink=user.think_id?llinkDirectoryMap[user.think_id]:null;
+ if(llink&&(llink.firebase?.exists||llink.wallet_exists))names.add('Llink');
+ const shops=manageInkDirectoryStores.filter(s=>s.owner_crypt_id===user.crypt_id||(s.members||[]).some(m=>m.crypt_id===user.crypt_id));
+ if(shops.length)names.add('ManageInk · '+shops.length+' boutique(s)');
+ return names.size?[...names].map(name=>pill(name,'ok')).join(' '):'<span class="muted">Aucun rattachement</span>';
+}
 function renderIdentities(){
  const rows=identities||[];
- $('#identitiesBody').innerHTML=rows.length?rows.map(u=>'<tr><td class="code"><b>'+esc(u.crypt_id)+'</b></td><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td class="code">'+esc(u.think_id)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td><td><button class="btn secondary" data-identity="'+esc(u.crypt_id)+'">Détails</button></td></tr>').join(''):'<tr><td colspan="6" class="empty">Aucun compte trouvé.</td></tr>';
+ $('#identitiesBody').innerHTML=rows.length?rows.map(u=>'<tr><td class="code"><b>'+esc(u.crypt_id)+'</b></td><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td class="code">'+esc(u.think_id||'—')+'</td><td>'+identityProductBadges(u)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td><td><button class="btn secondary" data-identity="'+esc(u.crypt_id)+'">Détails</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">Aucune identité centrale trouvée.</td></tr>';
+ $('#identityKpis').innerHTML=[
+  ['Identités INK',identities.length],
+  ['Comptes Think reliés',identities.filter(x=>x.think_account_found).length],
+  ['Comptes Llink présents',Object.values(llinkDirectoryMap).filter(x=>x.firebase?.exists||x.wallet_exists).length],
+  ['Boutiques ManageInk',manageInkDirectoryStores.length],
+  ['Comptes locaux ClassInk / PrimeInk',classinkLocalAccounts.length]
+ ].map(([label,value])=>'<article class="card kpi"><small>'+esc(label)+'</small><strong>'+Number(value||0).toLocaleString('fr-FR')+'</strong></article>').join('');
+ $('#identityPageInfo').textContent=identities.length+' identité(s) chargée(s)';
+ $('#identityLoadMoreBtn').classList.add('hidden');
+ $('#thinkOrphanCount').textContent=thinkOrphans.length+' compte(s)';
+ $('#thinkOrphansBody').innerHTML=thinkOrphans.length?thinkOrphans.map(u=>'<tr><td class="code">'+esc(u.think_id)+'</td><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">Aucun compte Think non relié détecté.</td></tr>';
+ $('#classinkLocalCount').textContent=classinkLocalAccounts.length+' compte(s)';
+ $('#classinkAccountsBody').innerHTML=classinkLocalAccounts.length?classinkLocalAccounts.map(u=>'<tr><td>'+esc(u.product)+'</td><td>'+esc(u.account_type)+'</td><td class="code">'+esc(u.account_id)+'</td><td>'+esc(u.name)+'</td><td>'+esc(u.email)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">Aucun compte local disponible ou service non connecté.</td></tr>';
 }
 async function loadIdentities(){
  const q=$('#identitySearch').value.trim();
- if(q.length<3){$('#identitiesBody').innerHTML='<tr><td colspan="6" class="muted">Saisis au moins 3 caractères.</td></tr>';return;}
- $('#identitiesBody').innerHTML='<tr><td colspan="6" class="muted">Recherche…</td></tr>';
- try{const r=await api('/api/crypt-console/identities?query='+encodeURIComponent(q)+'&limit=50');identities=r.data||[];renderIdentities();}
- catch(e){$('#identitiesBody').innerHTML='<tr><td colspan="6" class="error">'+esc(e.message)+'</td></tr>';}
+ $('#identitiesBody').innerHTML='<tr><td colspan="7" class="muted">Chargement du répertoire multi-produits…</td></tr>';
+ $('#thinkOrphansBody').innerHTML='<tr><td colspan="4" class="muted">Chargement…</td></tr>';
+ $('#classinkAccountsBody').innerHTML='<tr><td colspan="6" class="muted">Chargement…</td></tr>';
+ $('#identityDetail').classList.add('hidden');
+ const centralPromise=fetchAllPages(
+  offset=>'/api/crypt-console/identity-directory?query='+encodeURIComponent(q)+'&limit=200&offset='+offset,
+  response=>response.data||[],
+  response=>response.pagination||{}
+ );
+ const thinkPromise=fetchAllPages(
+  offset=>'/api/crypt-console/think/accounts?query='+encodeURIComponent(q)+'&limit=200&offset='+offset,
+  response=>response.data||[],
+  response=>response.pagination||{}
+ );
+ const storesPromise=fetchAllPages(
+  offset=>'/api/crypt-console/manageink/stores?limit=200&offset='+offset,
+  response=>response.data?.stores||[],
+  response=>response.data?.pagination||{}
+ );
+ const classinkPromise=fetchAllPages(
+  offset=>'/api/crypt-console/classink/accounts?query='+encodeURIComponent(q)+'&limit=200&offset='+offset,
+  response=>[...(response.data?.schools||[]),...(response.data?.teachers||[])],
+  response=>({has_more:!!(response.data?.pagination?.schools_has_more||response.data?.pagination?.teachers_has_more),next_offset:offset+200})
+ );
+ const [centralRes,thinkRes,storesRes,classinkRes]=await Promise.allSettled([centralPromise,thinkPromise,storesPromise,classinkPromise]);
+ if(centralRes.status!=='fulfilled'){
+  $('#identitiesBody').innerHTML='<tr><td colspan="7" class="error">'+esc(centralRes.reason?.message||'Le répertoire central est indisponible.')+'</td></tr>';
+  return;
+ }
+ identities=centralRes.value.rows||[];
+ thinkAccounts=thinkRes.status==='fulfilled'?thinkRes.value.rows:[];
+ manageInkDirectoryStores=storesRes.status==='fulfilled'?storesRes.value.rows:[];
+ classinkLocalAccounts=classinkRes.status==='fulfilled'?classinkRes.value.rows:[];
+ const thinkByCrypt=new Map(thinkAccounts.filter(x=>x.crypt_id).map(x=>[x.crypt_id,x]));
+ const thinkById=new Map(thinkAccounts.map(x=>[x.think_id,x]));
+ const centralIds=new Set(identities.map(x=>x.crypt_id));
+ identities.forEach(user=>{
+  const match=(user.think_id&&thinkById.get(user.think_id))||thinkByCrypt.get(user.crypt_id);
+  user.think_id=user.think_id||(match?.think_id||null);
+  user.think_account_found=Boolean(match);
+  user.think_is_active=match?Boolean(match.is_active):null;
+ });
+ thinkOrphans=thinkAccounts.filter(x=>!x.crypt_id||!centralIds.has(x.crypt_id));
+ const thinkIds=[...new Set(thinkAccounts.filter(x=>x.think_id&&identities.some(u=>u.crypt_id===x.crypt_id)).map(x=>x.think_id))];
+ llinkDirectoryMap={};
+ for(let i=0;i<thinkIds.length;i+=200){
+  try{
+   const r=await api('/api/crypt-console/identities/llink-status',{method:'POST',body:JSON.stringify({think_ids:thinkIds.slice(i,i+200)})});
+   (r.data||[]).forEach(x=>llinkDirectoryMap[x.think_id]=x);
+  }catch(_error){break;}
+ }
+ if(thinkRes.status!=='fulfilled')$('#thinkOrphansBody').innerHTML='<tr><td colspan="4" class="error">'+esc(thinkRes.reason?.message||'Think indisponible')+'</td></tr>';
+ if(classinkRes.status!=='fulfilled')$('#classinkAccountsBody').innerHTML='<tr><td colspan="6" class="error">'+esc(classinkRes.reason?.message||'ClassInk indisponible')+'</td></tr>';
+ if(storesRes.status!=='fulfilled')$('#identityActionStatus').textContent='Répertoire ManageInk indisponible : '+(storesRes.reason?.message||'erreur de connexion');
+ renderIdentities();
 }
 async function openIdentity(cryptId){
  selectedIdentity=identities.find(x=>x.crypt_id===cryptId)||null;
@@ -459,28 +553,46 @@ async function openIdentity(cryptId){
  $('#identityDetail').classList.remove('hidden');
  $('#identityActionStatus').textContent='Chargement des données Llink…';
  $('#identityProfile').innerHTML=[
-  ['INK ID',selectedIdentity.crypt_id],['Think ID',selectedIdentity.think_id],
-  ['Nom',selectedIdentity.full_name],['E-mail',selectedIdentity.email],
-  ['Statut Think',selectedIdentity.is_active?'Actif':'Suspendu'],
+  ['INK ID',selectedIdentity.crypt_id],['Nom',selectedIdentity.full_name],['E-mail',selectedIdentity.email],
+  ['Compte central',selectedIdentity.is_active?'Actif':'Suspendu'],
+  ['Think ID',selectedIdentity.think_id||'Aucun compte Think lié'],
+  ['Statut Think',selectedIdentity.think_account_found?(selectedIdentity.think_is_active?'Actif':'Suspendu'):'Non relié'],
+  ['E-mail vérifié',selectedIdentity.email_verified?'Oui':'Non'],
   ['Créé le',when(selectedIdentity.created_at)]
  ].map(([k,v])=>'<div class="card"><small class="muted">'+esc(k)+'</small><div style="margin-top:7px;font-weight:700;overflow-wrap:anywhere">'+esc(v)+'</div></div>').join('');
- const wallet=selectedIdentity.wallets||{};
- $('#identityProfile').insertAdjacentHTML('beforeend',Object.entries(wallet).map(([currency,v])=>'<div class="card"><small class="muted">Think · '+esc(currency)+'</small><div style="margin-top:7px;font-weight:700">'+Number(v.available||0).toLocaleString('fr-FR')+' disponible</div><small class="muted">'+Number(v.reserved||0).toLocaleString('fr-FR')+' réservé</small></div>').join(''));
+ const linked=(selectedIdentity.linked_accounts||[]).map(x=>({
+  label:x.app_name||x.client_id,
+  detail:(x.display_name||'Compte applicatif')+' · '+(x.external_account_id||'')+' · liaison vérifiée'
+ }));
+ const llink=selectedIdentity.think_id?llinkDirectoryMap[selectedIdentity.think_id]:null;
+ if(selectedIdentity.think_account_found)linked.push({label:'Think',detail:selectedIdentity.think_id+' · '+(selectedIdentity.think_is_active?'actif':'suspendu')});
+ if(llink&&(llink.firebase?.exists||llink.wallet_exists))linked.push({label:'Llink',detail:'Firebase : '+(llink.firebase?.exists?(llink.firebase.disabled?'désactivé':'actif'):'absent')+' · portefeuille : '+(llink.wallet_exists?'présent':'absent')});
+ const shops=manageInkDirectoryStores.filter(s=>s.owner_crypt_id===cryptId||(s.members||[]).some(m=>m.crypt_id===cryptId));
+ shops.forEach(s=>linked.push({label:'ManageInk · '+s.name,detail:manageInkShopRole(s,cryptId)+' · '+s.currency+' · '+s.store_id}));
+ $('#identityProducts').innerHTML=linked.length?linked.map(x=>'<article class="card"><small class="muted">'+esc(x.label)+'</small><div style="margin-top:7px;font-weight:650;overflow-wrap:anywhere">'+esc(x.detail)+'</div></article>').join(''):'<div class="empty">Aucun compte applicatif ou boutique lié.</div>';
+ $('#identityLlinkWallet').innerHTML='<div class="empty">Aucune donnée Llink détaillée chargée.</div>';
+ $('#toggleThinkStatus').disabled=!selectedIdentity.think_account_found;
+ $('#toggleThinkStatus').textContent=selectedIdentity.think_is_active?'Suspendre le compte Think':'Réactiver le compte Think';
+ $('#toggleLlinkStatus').disabled=true;
+ $('#toggleLlinkStatus').textContent='Suspendre / réactiver Llink';
+ if(!selectedIdentity.think_id){
+  $('#identityLlinkWallet').innerHTML='<div class="empty">Aucun compte Think/Llink relié à cette identité.</div>';
+  $('#identityActionStatus').textContent='Identité centrale chargée.';
+  return;
+ }
  try{
   const r=await api('/api/crypt-console/identities/'+encodeURIComponent(cryptId)+'/llink');
   selectedLlinkData=r.data||{};
-  const d=selectedLlinkData;
-  const w=d.wallet||{};
-  $('#identityLlinkWallet').innerHTML='<div class="grid kpis">'+[['Crédits Online',w.online_balance],['Crédits Offline',w.offline_balance],['Crédits gratuits',w.daily_free_balance],['Crédits réservés',Number(w.reserved_online||0)+Number(w.reserved_free||0)],['Dette crédits',w.credit_debt]].map(([a,b])=>'<article class="card kpi"><small>'+esc(a)+'</small><strong>'+Number(b||0).toLocaleString('fr-FR')+'</strong></article>').join('')+'</div><div class="muted" style="font-size:11px;margin-top:8px">Firebase : '+(d.firebase?.exists?(d.firebase.disabled?'Compte désactivé':'Compte actif'):'Compte Firebase non créé')+'</div>';
+  const d=selectedLlinkData,w=d.wallet||{};
+  $('#identityLlinkWallet').innerHTML='<div class="grid kpis">'+[['Crédits Online',w.online_balance],['Crédits Offline',w.offline_balance],['Crédits gratuits',w.daily_free_balance],['Crédits réservés',Number(w.reserved_online||0)+Number(w.reserved_free||0)],['Dette crédits',w.credit_debt]].map(([a,b])=>'<article class="card kpi"><small>'+esc(a)+'</small><strong>'+Number(b||0).toLocaleString('fr-FR')+'</strong></article>').join('')+'</div><div class="muted" style="font-size:11px;margin-top:8px">Firebase : '+(d.firebase?.exists?(d.firebase.disabled?'Compte désactivé':'Compte actif'):'Compte Firebase non créé')+' · Portefeuille : '+(d.wallet_exists?'présent':'absent')+'</div>';
   $('#toggleLlinkStatus').disabled=!d.firebase?.exists;
   $('#toggleLlinkStatus').textContent=d.firebase?.disabled?'Réactiver Llink':'Désactiver Llink';
-  $('#identityActionStatus').textContent='Portefeuille Llink chargé. Les soldes sont consultés sans modification.';
+  $('#identityActionStatus').textContent='Présence et portefeuille Llink consultés sans modification.';
  }catch(e){
   $('#identityLlinkWallet').innerHTML='<div class="empty">'+esc(e.message)+'</div>';
   $('#toggleLlinkStatus').disabled=true;
-  $('#identityActionStatus').textContent='Les données Llink ne sont pas disponibles.';
+  $('#identityActionStatus').textContent='Les données détaillées Llink ne sont pas disponibles.';
  }
- $('#toggleThinkStatus').textContent=selectedIdentity.is_active?'Suspendre le compte Think':'Réactiver le compte Think';
 }
 async function loadFinance(){
  $('#financeKpis').innerHTML='<div class="muted">Chargement des données financières…</div>';
