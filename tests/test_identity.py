@@ -260,3 +260,20 @@ def test_crypt_console_directory_fails_closed_without_service_secret(monkeypatch
     )
     assert response.status_code == 503
     client.close()
+
+
+
+def test_command_center_is_served_from_the_production_identity_origin_without_cache():
+    client = make_client()
+    response = client.get("/console/")
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "no-store, private, max-age=0"
+    assert response.headers["x-robots-tag"] == "noindex, nofollow"
+    assert 'id="globalSearchInput"' in response.text
+    assert "Fiche INK 360°" in response.text
+
+    logo = client.get("/console/crypt-logo.svg")
+    assert logo.status_code == 200
+    assert "image/svg+xml" in logo.headers["content-type"]
+    assert "<svg" in logo.text
+    client.close()
