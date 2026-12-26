@@ -224,7 +224,27 @@ function go(page,load=true){
  $('#title').textContent=({overview:"Vue d'ensemble",ecosystem:"Écosystème CRYPT",identities:"Identités INK",finance:"Finances & crédits",manageink:"ManageInk · Boutiques",schools:"Comptes PrimeInk",devices:"Appareils & sessions",events:"Activité & erreurs",tickets:"Réclamations",database:"Explorateur de base"})[page]||page;
  if(load)({overview:loadOverview,ecosystem:loadEcosystem,identities:loadIdentities,finance:loadFinance,schools:loadSchools,devices:loadDevices,events:loadEvents,tickets:loadTickets,database:loadSchema,manageink:loadManageInk})[page]?.();
 }
-function logout(show=true){token=null;window.__CRYPT_ADMIN_TOKEN__=null;schools=[];devices=[];events=[];tickets=[];$('#shell').style.display='none';$('#auth').classList.remove('hidden');$('#adminKey').value='';if(show)$('#loginError').textContent='Session fermée.';}
+function logout(show=true){
+ token=null;window.__CRYPT_ADMIN_TOKEN__=null;schools=[];devices=[];events=[];tickets=[];schema=[];
+ if(typeof globalSearchResults!=='undefined')globalSearchResults=[];
+ if(typeof globalSearchRequest!=='undefined')globalSearchRequest++;
+ if(typeof globalSearchTimer!=='undefined'&&globalSearchTimer)clearTimeout(globalSearchTimer);
+ if(typeof globalSearchTimer!=='undefined')globalSearchTimer=null;
+ const searchInput=$('#globalSearchInput');if(searchInput)searchInput.value='';
+ const searchPanel=$('#globalSearchResults');if(searchPanel)searchPanel.classList.add('hidden');
+ if(typeof identities!=='undefined')identities=[];
+ if(typeof thinkAccounts!=='undefined')thinkAccounts=[];
+ if(typeof thinkOrphans!=='undefined')thinkOrphans=[];
+ if(typeof classinkLocalAccounts!=='undefined')classinkLocalAccounts=[];
+ if(typeof manageInkDirectoryStores!=='undefined')manageInkDirectoryStores=[];
+ if(typeof llinkDirectoryMap!=='undefined')llinkDirectoryMap={};
+ if(typeof manageInkStores!=='undefined')manageInkStores=[];
+ if(typeof selectedIdentity!=='undefined')selectedIdentity=null;
+ if(typeof selectedLlinkData!=='undefined')selectedLlinkData=null;
+ const detail=$('#identityDetail');if(detail)detail.classList.add('hidden');
+ $('#shell').style.display='none';$('#auth').classList.remove('hidden');$('#adminKey').value='';
+ if(show)$('#loginError').textContent='Session fermée.';
+}
 $('#loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('#loginBtn');btn.disabled=true;$('#loginError').textContent='';
  try{const r=await fetch(API+'/api/crypt-console/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({admin_key:$('#adminKey').value}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});const data=await r.json().catch(()=>({detail:'Réponse illisible.'}));if(!r.ok||!data.status||!data.token)throw new Error(data.detail||'Authentification refusée.');token=data.token;window.__CRYPT_ADMIN_TOKEN__=token;$('#adminKey').value='';$('#auth').classList.add('hidden');$('#shell').style.display='block';go('overview');}
