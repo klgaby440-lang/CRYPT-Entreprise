@@ -22,9 +22,9 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, UniqueConstraint, create_engine, select
+from sqlalchemy import Boolean, DateTime, ForeignKey, JSON, String, UniqueConstraint, create_engine, or_, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, selectinload, sessionmaker
 
 APP_ROOT = Path(__file__).resolve().parent
 FRONTEND = APP_ROOT / "app" / "index.html"
@@ -819,6 +819,93 @@ def oauth_introspect(
     if "linked_accounts" in granted_scopes:
         result["linked_account_ids"] = payload.get("linked_account_ids", [])
     return result
+
+
+
+
+
+def require_console_service(
+    token: str | None = Header(default=None, alias="X-CRYPT-CONSOLE-TOKEN"),
+) -> bool:
+    """Autorise uniquement le backend CRYPT Console avec un secret dédié."""
+    expected = os.getenv("CRYPT_CONSOLE_SERVICE_TOKEN", "").strip()
+    if len(expected) < 32:
+        raise HTTPException(status_code=503, detail="CRYPT_CONSOLE_SERVICE_TOKEN n'est pas configuré.")
+    if not token or not hmac.compare_digest(token.strip(), expected):
+        raise HTTPException(status_code=401, detail="Authentification CRYPT Console invalide.")
+    return True
+
+
+@app.get("/api/v1/internal/crypt-console/accounts")
+def crypt_console_directory_accounts(
+    query: str = "",
+    limit: int = 100,
+    offset: int = 0,
+    _service: bool = Depends(require_console_service),
+    db: Session = Depends(get_db),
+):
+    """Répertoire central des INK ID et de leurs comptes applicatifs vérifiés."""
+    limit = max(1, min(int(limit or 100), 200))
+    offset = max(0, min(int(offset or 0), 100000))
+    statement = (
+        select(CryptAccount)
+        .options(selectinload(CryptAccount.linked_accounts))
+        .order_by(CryptAccount.created_at.desc(), CryptAccount.crypt_id.asc())
+    )
+    term = str(query or "").strip()
+    if term:
+        if len(term) < 3:
+            raise HTTPException(status_code=422, detail="Saisis au moins 3 caractères pour rechercher.")
+        pattern = "%" + term.replace("%", "\\%").replace("_", "\\_") + "%"
+        statement = statement.where(or_(
+            CryptAccount.crypt_id.ilike(pattern, escape="\\"),
+            CryptAccount.full_name.ilike(pattern, escape="\\"),
+            CryptAccount.email.ilike(pattern, escape="\\"),
+            CryptAccount.legacy_think_id.ilike(pattern, escape="\\"),
+            CryptAccount.linked_accounts.any(LinkedAppAccount.external_account_id.ilike(pattern, escape="\\")),
+            CryptAccount.linked_accounts.any(LinkedAppAccount.display_name.ilike(pattern, escape="\\")),
+        ))
+    rows = db.scalars(statement.offset(offset).limit(limit + 1)).unique().all()
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    clients = {
+        client.client_id: client
+        for client in db.scalars(select(AppClient)).all()
+    }
+    accounts = []
+    for account in rows:
+        linked = []
+        for row in sorted(account.linked_accounts, key=lambda item: (item.client_id, item.created_at)):
+            client = clients.get(row.client_id)
+            linked.append({
+                "client_id": row.client_id,
+                "app_name": client.name if client else row.client_id,
+                "app_active": bool(client.is_active) if client else False,
+                "external_account_id": row.external_account_id,
+                "display_name": row.display_name,
+                "verified_at": row.verified_at.isoformat() if row.verified_at else None,
+                "created_at": row.created_at.isoformat() if row.created_at else None,
+            })
+        accounts.append({
+            "crypt_id": account.crypt_id,
+            "full_name": account.full_name,
+            "email": account.email,
+            "think_id": account.legacy_think_id,
+            "is_active": bool(account.is_active),
+            "email_verified": bool(account.email_verified),
+            "created_at": account.created_at.isoformat() if account.created_at else None,
+            "linked_accounts": linked,
+        })
+    return {
+        "status": True,
+        "data": accounts,
+        "pagination": {
+            "limit": limit,
+            "offset": offset,
+            "has_more": has_more,
+            "next_offset": offset + len(accounts) if has_more else None,
+        },
+    }
 
 
 @app.get("/api/v1/admin/apps", dependencies=[Depends(require_admin)])
