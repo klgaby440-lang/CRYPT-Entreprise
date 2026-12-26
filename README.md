@@ -12,7 +12,7 @@ Service maître d'identité de l'écosystème CRYPT. Il gère les comptes CRYPT,
 
 ## Accéder au portail hébergé
 
-En production, ouvrir directement `https://crypt-entreprise.onrender.com/`. Le portail et l'API doivent rester sur la même origine afin que le cookie de session HTTPOnly soit conservé. GitHub Pages est un miroir statique du code, pas l'origine de connexion ; toute ouverture depuis `*.github.io` est redirigée vers le portail Render.
+En production, ouvrir directement `https://crypt-entreprise.onrender.com/` pour le portail d'identité, ou `https://crypt-entreprise.onrender.com/console/` pour le CRYPT Command Center. La console est servie par le même service Render et appelle le backend ClassInk via son API sécurisée. Le portail et l'API d'identité restent sur leur origine afin que le cookie de session HTTPOnly soit conservé. GitHub Pages est un miroir statique du code, pas l'origine de connexion ; toute ouverture depuis `*.github.io` est redirigée vers le portail Render.
 
 ## Lancer localement
 

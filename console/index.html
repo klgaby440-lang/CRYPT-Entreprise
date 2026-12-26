@@ -15,13 +15,13 @@
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:11px 13px;font-size:12px;vertical-align:top}th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px;background:#0e1729;position:sticky;top:0}tr:last-child td{border-bottom:0}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#26344c;color:#c1d4f5;font-size:10px}.pill.ok{background:#153d37;color:#7fe6be}.pill.warn{background:#49351f;color:#f4c98f}.pill.bad{background:#4a2732;color:#ff9fab}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.form-grid .full{grid-column:1/-1}.schema-list{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.schema-list button{background:#1a2a43;border:1px solid var(--line);color:#cad7ec;border-radius:8px;padding:6px 9px;font-size:11px}.schema-list button:hover{border-color:var(--blue)}.code{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.sql{min-height:160px}.notice{border:1px solid #735629;background:#382c1c;border-radius:10px;padding:12px;color:#f0ca91;font-size:11px;line-height:1.5;margin-bottom:14px}.detail{white-space:pre-wrap;overflow-wrap:anywhere;max-width:560px;color:#c5d2e6}.login-note{font-size:11px;line-height:1.6;margin-top:16px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:700px){:root{--sidebar:0px}.sidebar{display:none}.main{margin:0}.content{padding:17px}.topbar{height:auto;min-height:70px;padding:10px 12px;flex-wrap:wrap;gap:9px}.topbar .global-search{order:3;flex-basis:100%;max-width:none;margin:0}.topbar .right{margin-left:auto}.page-head{display:block}.page-head .btn{margin-top:12px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.kpis{gap:8px}.card{padding:13px}.kpi strong{font-size:22px}}
 </style>
-<link rel="icon" type="image/svg+xml" href="../assets/crypt-logo.svg">
-<link rel="apple-touch-icon" href="../assets/crypt-logo.svg">
+<link rel="icon" type="image/svg+xml" href="/console/crypt-logo.svg">
+<link rel="apple-touch-icon" href="/console/crypt-logo.svg">
 </head>
 <body>
 <section class="auth" id="auth">
   <form class="auth-card" id="loginForm">
-    <div class="logo"><img src="../assets/crypt-logo.svg" alt="Logo CRYPT"></div><h1>CRYPT Command Center</h1>
+    <div class="logo"><img src="/console/crypt-logo.svg" alt="Logo CRYPT"></div><h1>CRYPT Command Center</h1>
     <p class="muted">Centre de supervision de l'écosystème CRYPT. Accès réservé à l'administration.</p>
     <label for="adminKey">Clé d'administration CRYPT</label><input id="adminKey" type="password" autocomplete="current-password" required placeholder="CRYPT_CONSOLE_ADMIN_KEY">
     <button class="btn wide" id="loginBtn">Ouvrir le centre de commande</button><div class="error" id="loginError"></div>
@@ -30,7 +30,7 @@
 </section>
 <div class="shell" id="shell">
   <aside class="sidebar">
-    <div class="brand"><div class="logo"><img src="../assets/crypt-logo.svg" alt="Logo CRYPT"></div><div><strong>CRYPT</strong><small>Command Center</small></div></div>
+    <div class="brand"><div class="logo"><img src="/console/crypt-logo.svg" alt="Logo CRYPT"></div><div><strong>CRYPT</strong><small>Command Center</small></div></div>
     <div class="nav-label">Supervision</div>
     <nav class="nav" id="nav">
       <button class="active" data-page="overview">Vue d'ensemble</button>
