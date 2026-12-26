@@ -203,3 +203,60 @@ def test_noop_wake_endpoint_does_not_require_database():
     with TestClient(main.app) as client:
         response = client.get("/api/wake")
         assert response.status_code == 204
+
+
+
+def test_crypt_console_directory_returns_master_accounts_and_verified_product_links(monkeypatch):
+    client = make_client()
+    monkeypatch.setenv("CRYPT_CONSOLE_SERVICE_TOKEN", "console-service-secret-" + ("x" * 40))
+    crypt_id = register_and_verify(
+        client, name="Directory User", email="directory@example.test", phone="+243810000008"
+    )
+    created = client.post(
+        "/api/v1/admin/apps",
+        headers={"X-CRYPT-ADMIN-TOKEN": os.environ["CRYPT_ADMIN_TOKEN"]},
+        json={
+            "client_id": "manageink",
+            "name": "ManageInk",
+            "redirect_uris": ["https://manageink.example/auth/crypt/callback"],
+            "confidential": True,
+            "allow_auto_provision": False,
+        },
+    )
+    assert created.status_code == 201, created.text
+    app_headers = {
+        "X-CRYPT-APP-ID": "manageink",
+        "X-CRYPT-APP-SECRET": created.json()["client_secret"],
+    }
+    challenge = client.post(
+        "/api/v1/integrations/link-challenges",
+        headers=app_headers,
+        json={"external_account_id": "store-admin-42", "display_name": "ManageInk owner"},
+    )
+    assert challenge.status_code == 201, challenge.text
+    claimed = client.post("/api/v1/links/claim", json={"code": challenge.json()["code"]})
+    assert claimed.status_code == 200, claimed.text
+
+    response = client.get(
+        "/api/v1/internal/crypt-console/accounts?query=Directory%20User",
+        headers={"X-CRYPT-CONSOLE-TOKEN": os.environ["CRYPT_CONSOLE_SERVICE_TOKEN"]},
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["data"][0]["crypt_id"] == crypt_id
+    assert payload["data"][0]["linked_accounts"][0]["app_name"] == "ManageInk"
+    assert payload["data"][0]["linked_accounts"][0]["external_account_id"] == "store-admin-42"
+    assert "password_hash" not in payload["data"][0]
+    assert "phone" not in payload["data"][0]
+    client.close()
+
+
+def test_crypt_console_directory_fails_closed_without_service_secret(monkeypatch):
+    client = make_client()
+    monkeypatch.delenv("CRYPT_CONSOLE_SERVICE_TOKEN", raising=False)
+    response = client.get(
+        "/api/v1/internal/crypt-console/accounts",
+        headers={"X-CRYPT-CONSOLE-TOKEN": "anything"},
+    )
+    assert response.status_code == 503
+    client.close()
