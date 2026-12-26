@@ -75,7 +75,7 @@
         <article class="card" style="margin-top:14px">
           <div class="row" style="justify-content:space-between;align-items:center"><h2>Comptes Think non reliés à une identité INK</h2><span class="muted" id="thinkOrphanCount"></span></div>
           <p class="muted" style="font-size:11px">Comptes locaux Think sans INK ID central correspondant. Ils restent séparés tant qu'une liaison n'est pas vérifiée.</p>
-          <div class="table-wrap"><table><thead><tr><th>Think ID</th><th>Nom</th><th>E-mail</th><th>État Think</th></tr></thead><tbody id="thinkOrphansBody"><tr><td colspan="4" class="muted">Chargement…</td></tr></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>Think ID</th><th>Nom</th><th>E-mail</th><th>État Think</th><th>Compte Llink</th></tr></thead><tbody id="thinkOrphansBody"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody></table></div>
         </article>
         <article class="card" style="margin-top:14px">
           <div class="row" style="justify-content:space-between;align-items:center"><h2>Comptes locaux ClassInk / PrimeInk non reliés</h2><span class="muted" id="classinkLocalCount"></span></div>
@@ -464,7 +464,7 @@ function manageInkShopRole(store,cryptId){
 }
 function identityProductBadges(user){
  const names=new Set((user.linked_accounts||[]).map(x=>x.app_name||x.client_id).filter(Boolean));
- if(user.think_account_found||user.think_id)names.add('Think');
+ if(user.think_account_found)names.add('Think');
  const llink=user.think_id?llinkDirectoryMap[user.think_id]:null;
  if(llink&&(llink.firebase?.exists||llink.wallet_exists))names.add('Llink');
  const shops=manageInkDirectoryStores.filter(s=>s.owner_crypt_id===user.crypt_id||(s.members||[]).some(m=>m.crypt_id===user.crypt_id));
@@ -484,7 +484,7 @@ function renderIdentities(){
  $('#identityPageInfo').textContent=identities.length+' identité(s) chargée(s)';
  $('#identityLoadMoreBtn').classList.add('hidden');
  $('#thinkOrphanCount').textContent=thinkOrphans.length+' compte(s)';
- $('#thinkOrphansBody').innerHTML=thinkOrphans.length?thinkOrphans.map(u=>'<tr><td class="code">'+esc(u.think_id)+'</td><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td></tr>').join(''):'<tr><td colspan="4" class="empty">Aucun compte Think non relié détecté.</td></tr>';
+ $('#thinkOrphansBody').innerHTML=thinkOrphans.length?thinkOrphans.map(u=>{const linked=llinkDirectoryMap[u.think_id];return '<tr><td class="code">'+esc(u.think_id)+'</td><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td><td>'+(linked&&(linked.firebase?.exists||linked.wallet_exists)?pill(linked.firebase?.disabled?'Désactivé':'Présent',linked.firebase?.disabled?'bad':'ok'):'<span class="muted">Non détecté</span>')+'</td></tr>';}).join(''):'<tr><td colspan="5" class="empty">Aucun compte Think non relié détecté.</td></tr>';
  $('#classinkLocalCount').textContent=classinkLocalAccounts.length+' compte(s)';
  $('#classinkAccountsBody').innerHTML=classinkLocalAccounts.length?classinkLocalAccounts.map(u=>'<tr><td>'+esc(u.product)+'</td><td>'+esc(u.account_type)+'</td><td class="code">'+esc(u.account_id)+'</td><td>'+esc(u.name)+'</td><td>'+esc(u.email)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">Aucun compte local disponible ou service non connecté.</td></tr>';
 }
@@ -533,7 +533,7 @@ async function loadIdentities(){
   user.think_is_active=match?Boolean(match.is_active):null;
  });
  thinkOrphans=thinkAccounts.filter(x=>!x.crypt_id||!centralIds.has(x.crypt_id));
- const thinkIds=[...new Set(thinkAccounts.filter(x=>x.think_id&&identities.some(u=>u.crypt_id===x.crypt_id)).map(x=>x.think_id))];
+ const thinkIds=[...new Set(thinkAccounts.map(x=>x.think_id).filter(Boolean))];
  llinkDirectoryMap={};
  for(let i=0;i<thinkIds.length;i+=200){
   try{
@@ -541,7 +541,7 @@ async function loadIdentities(){
    (r.data||[]).forEach(x=>llinkDirectoryMap[x.think_id]=x);
   }catch(_error){break;}
  }
- if(thinkRes.status!=='fulfilled')$('#thinkOrphansBody').innerHTML='<tr><td colspan="4" class="error">'+esc(thinkRes.reason?.message||'Think indisponible')+'</td></tr>';
+ if(thinkRes.status!=='fulfilled')$('#thinkOrphansBody').innerHTML='<tr><td colspan="5" class="error">'+esc(thinkRes.reason?.message||'Think indisponible')+'</td></tr>';
  if(classinkRes.status!=='fulfilled')$('#classinkAccountsBody').innerHTML='<tr><td colspan="6" class="error">'+esc(classinkRes.reason?.message||'ClassInk indisponible')+'</td></tr>';
  if(storesRes.status!=='fulfilled')$('#identityActionStatus').textContent='Répertoire ManageInk indisponible : '+(storesRes.reason?.message||'erreur de connexion');
  renderIdentities();
