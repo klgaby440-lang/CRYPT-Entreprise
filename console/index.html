@@ -621,12 +621,53 @@ function formatPrice(value,currency){
  if(value===null||value===undefined||!Number.isFinite(Number(value)))return '—';
  return Number(value).toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+esc(currency||'');
 }
+
+function manageInkShopRole(store,cryptId){
+ if(store.owner_crypt_id===cryptId)return 'Propriétaire';
+ const member=(store.members||[]).find(x=>x.crypt_id===cryptId);
+ return member?(member.role||'Membre'):'';
+}
+function renderManageInkStores(){
+ const term=($('#manageInkStoreSearch')?.value||'').trim().toLowerCase();
+ const rows=manageInkStores.filter(store=>{
+  const searchable=[store.name,store.store_id,store.owner_crypt_id,store.currency,...(store.members||[]).map(x=>x.crypt_id)].join(' ').toLowerCase();
+  return searchable.includes(term);
+ });
+ $('#manageInkStoresBody').innerHTML=rows.length?rows.map(store=>{
+  const members=(store.members||[]).map(m=>m.crypt_id+' · '+m.role);
+  const refs=members.length?members.slice(0,4).map(x=>'<span class="code">'+esc(x)+'</span>').join('<br>')+(members.length>4?'<br><small class="muted">+'+(members.length-4)+' autre(s)</small>':''):'<span class="muted">Aucun membre actif</span>';
+  return '<tr><td><b>'+esc(store.name)+'</b></td><td class="code">'+esc(store.store_id)+'</td><td class="code">'+esc(store.owner_crypt_id)+'</td><td>'+esc(store.currency)+'</td><td>'+Number(store.active_members||0).toLocaleString('fr-FR')+'</td><td>'+refs+'</td><td>'+pill(store.is_active?'Active':'Inactive',store.is_active?'ok':'bad')+'</td><td>'+when(store.created_at)+'</td></tr>';
+ }).join(''):'<tr><td colspan="8" class="empty">Aucune boutique correspondante.</td></tr>';
+ $('#manageInkStoresInfo').textContent=manageInkStores.length+' boutique(s) chargée(s)';
+ $('#manageInkStoresMoreBtn').classList.toggle('hidden',!manageInkStoresHasMore);
+}
+async function loadManageInkStores(reset=true){
+ const q=$('#manageInkStoreSearch').value.trim();
+ if(reset){
+  manageInkStores=[];manageInkStoreOffset=0;manageInkStoresHasMore=false;
+  $('#manageInkStoresBody').innerHTML='<tr><td colspan="8" class="muted">Chargement des boutiques…</td></tr>';
+ }
+ try{
+  const r=await api('/api/crypt-console/manageink/stores?query='+encodeURIComponent(q)+'&limit=100&offset='+manageInkStoreOffset);
+  const d=r.data||{}, rows=Array.isArray(d.stores)?d.stores:[];
+  manageInkStores=reset?rows:manageInkStores.concat(rows);
+  const paging=d.pagination||{};
+  manageInkStoresHasMore=Boolean(paging.has_more);
+  manageInkStoreOffset=Number(paging.next_offset??(manageInkStoreOffset+rows.length));
+  renderManageInkStores();
+ }catch(e){
+  $('#manageInkStoresBody').innerHTML='<tr><td colspan="8" class="error">'+esc(e.message||'Répertoire des boutiques indisponible.')+'</td></tr>';
+  $('#manageInkStoresInfo').textContent='Connexion ManageInk indisponible';
+ }
+}
+
 function renderManageInkProducts(){
  const term=$('#manageInkSearch').value.trim().toLowerCase();
  const rows=manageInkProducts.filter(x=>(x.name||'').toLowerCase().includes(term));
  $('#manageInkProductsBody').innerHTML=rows.length?rows.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.currency)+'</td><td>'+Number(p.shops_count||0).toLocaleString('fr-FR')+'</td><td>'+Number(p.quantity_total||0).toLocaleString('fr-FR')+'</td><td>'+formatPrice(p.purchase_price_average,p.currency)+'</td><td>'+formatPrice(p.purchase_price_min,p.currency)+' – '+formatPrice(p.purchase_price_max,p.currency)+'</td><td>'+formatPrice(p.sale_price_average,p.currency)+'</td><td>'+formatPrice(p.sale_price_min,p.currency)+' – '+formatPrice(p.sale_price_max,p.currency)+'</td><td>'+Number(p.low_stock_records||0).toLocaleString('fr-FR')+'</td></tr>').join(''):'<tr><td colspan="9" class="empty">Aucun article correspondant.</td></tr>';
 }
 async function loadManageInk(){
+ loadManageInkStores(true);
  $('#manageInkProductsBody').innerHTML='<tr><td colspan="9" class="muted">Connexion sécurisée à ManageInk…</td></tr>';
  try{
   const r=await api('/api/crypt-console/manageink/overview');
@@ -672,20 +713,22 @@ async function loadManageInk(){
 
 $('#refreshEcosystem').addEventListener('click',loadEcosystem);
 $('#identitySearchBtn').addEventListener('click',loadIdentities);
+$('#identityShowAllBtn').addEventListener('click',()=>{$('#identitySearch').value='';loadIdentities();});
+$('#refreshIdentities').addEventListener('click',loadIdentities);
 $('#identitySearch').addEventListener('keydown',e=>{if(e.key==='Enter')loadIdentities();});
 $('#identitiesBody').addEventListener('click',e=>{const b=e.target.closest('[data-identity]');if(b)openIdentity(b.dataset.identity);});
 $('#closeIdentityDetail').addEventListener('click',()=>$('#identityDetail').classList.add('hidden'));
 $('#toggleThinkStatus').addEventListener('click',async()=>{
- if(!selectedIdentity)return;
- const wanted=!selectedIdentity.is_active;
+ if(!selectedIdentity||!selectedIdentity.think_account_found)return;
+ const wanted=!selectedIdentity.think_is_active;
  const label=wanted?'réactiver':'suspendre';
  if(!confirm('Confirmer la demande pour '+selectedIdentity.crypt_id+' : '+label+' le compte Think ?'))return;
  try{
   const r=await api('/api/crypt-console/identities/'+encodeURIComponent(selectedIdentity.crypt_id)+'/status',{method:'PATCH',body:JSON.stringify({is_active:wanted})});
-  selectedIdentity.is_active=Boolean(r.data?.is_active);
-  const item=identities.find(x=>x.crypt_id===selectedIdentity.crypt_id);if(item)item.is_active=selectedIdentity.is_active;
+  selectedIdentity.think_is_active=Boolean(r.data?.is_active);
+  const item=identities.find(x=>x.crypt_id===selectedIdentity.crypt_id);if(item)item.think_is_active=selectedIdentity.think_is_active;
   renderIdentities();await openIdentity(selectedIdentity.crypt_id);
-  $('#identityActionStatus').textContent='Statut Think modifié.';
+  $('#identityActionStatus').textContent='Statut du compte Think modifié.';
  }catch(e){$('#identityActionStatus').textContent=e.message;}
 });
 $('#toggleLlinkStatus').addEventListener('click',async()=>{
@@ -701,6 +744,9 @@ $('#toggleLlinkStatus').addEventListener('click',async()=>{
 $('#refreshFinance').addEventListener('click',loadFinance);
 $('#refreshManageInk').addEventListener('click',loadManageInk);
 $('#manageInkSearch').addEventListener('input',renderManageInkProducts);
+$('#manageInkStoreSearchBtn').addEventListener('click',()=>loadManageInkStores(true));
+$('#manageInkStoreSearch').addEventListener('keydown',e=>{if(e.key==='Enter')loadManageInkStores(true);});
+$('#manageInkStoresMoreBtn').addEventListener('click',()=>loadManageInkStores(false));
 
   window.addEventListener('pagehide',()=>{token=null;schools=[];devices=[];events=[];tickets=[];schema=[];});
   window.addEventListener('pageshow',event=>{if(event.persisted)window.location.reload();});
