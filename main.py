@@ -28,6 +28,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, rela
 
 APP_ROOT = Path(__file__).resolve().parent
 FRONTEND = APP_ROOT / "app" / "index.html"
+CONSOLE_FRONTEND = APP_ROOT / "console" / "index.html"
+CONSOLE_LOGO = APP_ROOT / "console" / "crypt-logo.svg"
 APP_ENV = os.getenv("APP_ENV", "development").lower()
 DATABASE_URL = (os.getenv("CRYPT_DATABASE_URL") or os.getenv("DATABASE_URL") or "sqlite:///./crypt_enterprise.db").strip()
 if DATABASE_URL.startswith("postgres://"):
@@ -409,6 +411,34 @@ def home():
     if not FRONTEND.is_file():
         raise HTTPException(status_code=503, detail="Interface CRYPT indisponible.")
     return FileResponse(FRONTEND, media_type="text/html")
+
+
+@app.get("/console", include_in_schema=False)
+@app.get("/console/", include_in_schema=False)
+def crypt_command_center():
+    """Sert la console administrateur depuis la même origine HTTPS que le portail CRYPT."""
+    if not CONSOLE_FRONTEND.is_file():
+        raise HTTPException(status_code=503, detail="Console CRYPT indisponible.")
+    return FileResponse(
+        CONSOLE_FRONTEND,
+        media_type="text/html",
+        headers={
+            "Cache-Control": "no-store, private, max-age=0",
+            "Pragma": "no-cache",
+            "X-Robots-Tag": "noindex, nofollow",
+        },
+    )
+
+
+@app.get("/console/crypt-logo.svg", include_in_schema=False)
+def crypt_command_center_logo():
+    if not CONSOLE_LOGO.is_file():
+        raise HTTPException(status_code=404, detail="Logo CRYPT indisponible.")
+    return FileResponse(
+        CONSOLE_LOGO,
+        media_type="image/svg+xml",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 @app.get("/api/wake", include_in_schema=False)
