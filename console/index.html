@@ -10,10 +10,10 @@
 :root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#172239;--line:#26344f;--text:#edf2fb;--muted:#9aa9c2;--blue:#6b9cff;--cyan:#58d4d0;--green:#46d39a;--orange:#f0b56c;--red:#ff7a87;--sidebar:250px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
 .auth{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0,#1c3155 0,transparent 55%),var(--bg)}.auth-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:32px;box-shadow:0 25px 100px #0008}.logo{width:58px;height:50px;display:grid;place-items:center;border-radius:10px;overflow:hidden;background:#0D0E12}.logo img{width:100%;height:100%;object-fit:contain}.brand .logo{width:52px;height:46px}.auth h1{margin:20px 0 6px;font-size:25px}.muted{color:var(--muted)}label{display:block;margin:14px 0 7px;color:var(--muted);font-size:12px}input,select,textarea{width:100%;background:#0d1526;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue)}textarea{min-height:100px;resize:vertical}.btn{border:0;border-radius:10px;padding:10px 14px;background:#4478e8;color:white;font-weight:700}.btn.secondary{background:#263852;color:#d8e5fb}.btn.danger{background:#743b49}.btn:disabled{opacity:.5;cursor:not-allowed}.wide{width:100%;margin-top:18px}.error{color:var(--red);font-size:12px;margin-top:12px;min-height:16px}
-.shell{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:#0e1729;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:12px;padding:0 8px 25px}.brand .logo{width:40px;height:40px}.brand strong{display:block;font-size:15px}.brand small{color:var(--muted)}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#7789a8;padding:14px 10px 7px}.nav button{width:100%;background:transparent;color:#aebbd0;border:0;text-align:left;border-radius:9px;padding:11px 12px;margin:2px 0;font-size:13px}.nav button.active,.nav button:hover{background:#1b2b47;color:#fff}.nav button span{float:right;color:var(--cyan)}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 9px 0;color:var(--muted);font-size:11px}.main{margin-left:var(--sidebar);min-width:0}.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0e1729c9;position:sticky;top:0;z-index:3;backdrop-filter:blur(15px)}.topbar strong{font-size:15px}.topbar .right{display:flex;gap:10px;align-items:center}.online{color:var(--green);font-size:11px}.content{padding:26px;max-width:1600px;margin:auto}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:22px}.page-head h1{margin:0 0 6px;font-size:24px}.page-head p{margin:0;color:var(--muted);font-size:12px}
+.shell{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:#0e1729;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:12px;padding:0 8px 25px}.brand .logo{width:40px;height:40px}.brand strong{display:block;font-size:15px}.brand small{color:var(--muted)}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#7789a8;padding:14px 10px 7px}.nav button{width:100%;background:transparent;color:#aebbd0;border:0;text-align:left;border-radius:9px;padding:11px 12px;margin:2px 0;font-size:13px}.nav button.active,.nav button:hover{background:#1b2b47;color:#fff}.nav button span{float:right;color:var(--cyan)}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 9px 0;color:var(--muted);font-size:11px}.main{margin-left:var(--sidebar);min-width:0}.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#0e1729c9;position:sticky;top:0;z-index:3;backdrop-filter:blur(15px)}.topbar strong{font-size:15px;flex-shrink:0}.topbar .right{display:flex;gap:10px;align-items:center;flex-shrink:0}.global-search{position:relative;display:flex;align-items:center;gap:7px;flex:1;max-width:560px;min-width:180px;margin:0 20px}.global-search input{min-width:0;padding:9px 12px}.global-search-results{position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:20;max-height:min(470px,70vh);overflow:auto;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 18px 55px #0009}.global-search-item{width:100%;display:block;text-align:left;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);padding:10px 11px;border-radius:8px;cursor:pointer}.global-search-item:last-of-type{border-bottom:0}.global-search-item:hover,.global-search-item:focus{background:#1b2b47;outline:none}.global-search-item strong{display:block;font-size:12px;margin:6px 0 3px}.global-search-item small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.global-search-hint{padding:10px;color:var(--muted);font-size:11px;line-height:1.5}.online{color:var(--green);font-size:11px}.content{padding:26px;max-width:1600px;margin:auto}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:22px}.page-head h1{margin:0 0 6px;font-size:24px}.page-head p{margin:0;color:var(--muted);font-size:12px}
 .grid{display:grid;gap:14px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}.kpi small{color:var(--muted)}.kpi strong{display:block;font-size:27px;margin-top:9px;letter-spacing:-1px}.kpi em{font-style:normal;color:var(--muted);font-size:10px}.two{grid-template-columns:1fr 1fr}.card h2{font-size:14px;margin:0 0 13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar{display:flex;gap:9px;margin-bottom:13px;flex-wrap:wrap}.toolbar input{max-width:320px}.toolbar select{max-width:200px}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:11px 13px;font-size:12px;vertical-align:top}th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px;background:#0e1729;position:sticky;top:0}tr:last-child td{border-bottom:0}.pill{display:inline-block;padding:4px 8px;border-radius:30px;background:#26344c;color:#c1d4f5;font-size:10px}.pill.ok{background:#153d37;color:#7fe6be}.pill.warn{background:#49351f;color:#f4c98f}.pill.bad{background:#4a2732;color:#ff9fab}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.form-grid .full{grid-column:1/-1}.schema-list{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.schema-list button{background:#1a2a43;border:1px solid var(--line);color:#cad7ec;border-radius:8px;padding:6px 9px;font-size:11px}.schema-list button:hover{border-color:var(--blue)}.code{font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}.sql{min-height:160px}.notice{border:1px solid #735629;background:#382c1c;border-radius:10px;padding:12px;color:#f0ca91;font-size:11px;line-height:1.5;margin-bottom:14px}.detail{white-space:pre-wrap;overflow-wrap:anywhere;max-width:560px;color:#c5d2e6}.login-note{font-size:11px;line-height:1.6;margin-top:16px}
-@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:700px){:root{--sidebar:0px}.sidebar{display:none}.main{margin:0}.content{padding:17px}.topbar{padding:0 16px}.page-head{display:block}.page-head .btn{margin-top:12px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.kpis{gap:8px}.card{padding:13px}.kpi strong{font-size:22px}}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:700px){:root{--sidebar:0px}.sidebar{display:none}.main{margin:0}.content{padding:17px}.topbar{height:auto;min-height:70px;padding:10px 12px;flex-wrap:wrap;gap:9px}.topbar .global-search{order:3;flex-basis:100%;max-width:none;margin:0}.topbar .right{margin-left:auto}.page-head{display:block}.page-head .btn{margin-top:12px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.kpis{gap:8px}.card{padding:13px}.kpi strong{font-size:22px}}
 </style>
 <link rel="icon" type="image/svg+xml" href="../assets/crypt-logo.svg">
 <link rel="apple-touch-icon" href="../assets/crypt-logo.svg">
@@ -48,7 +48,7 @@
     <div class="side-bottom">Accès administrateur contrôlé<br>Les consultations SQL sont en lecture seule et auditées.</div>
   </aside>
   <main class="main">
-    <header class="topbar"><strong id="title">Vue d'ensemble</strong><div class="right"><span class="online">● Session sécurisée</span><button class="btn secondary" id="logoutBtn">Déconnexion</button></div></header>
+    <header class="topbar"><strong id="title">Vue d'ensemble</strong><div class="global-search" id="globalSearch"><input id="globalSearchInput" type="search" autocomplete="off" placeholder="Recherche globale · INK ID, comptes, boutiques…" aria-label="Recherche globale dans CRYPT"><button class="btn secondary" id="globalSearchButton" type="button">Rechercher</button><div id="globalSearchResults" class="global-search-results hidden" role="region" aria-live="polite"></div></div><div class="right"><span class="online">● Session sécurisée</span><button class="btn secondary" id="logoutBtn">Déconnexion</button></div></header>
     <div class="content">
       <section class="page active" id="page-overview">
         <div class="page-head"><div><h1>Vue d'ensemble</h1><p>Supervision consolidée de Llink, Think, ManageInk et ClassInk.</p></div><button class="btn secondary" data-refresh>Actualiser</button></div>
@@ -83,7 +83,7 @@
           <div class="table-wrap"><table><thead><tr><th>Produit</th><th>Type</th><th>Identifiant local</th><th>Nom</th><th>E-mail</th><th>État</th></tr></thead><tbody id="classinkAccountsBody"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody></table></div>
         </article>
         <article class="card hidden" id="identityDetail" style="margin-top:14px">
-          <div class="row" style="justify-content:space-between"><h2>Détails de l'identité</h2><button class="btn secondary" id="closeIdentityDetail">Fermer</button></div>
+          <div class="row" style="justify-content:space-between"><h2>Fiche INK 360° · Détails de l'identité</h2><button class="btn secondary" id="closeIdentityDetail">Fermer</button></div>
           <div id="identityProfile" class="grid two"></div>
           <h2 style="margin-top:18px">Comptes et boutiques associés</h2>
           <div id="identityProducts" class="grid two"></div>
@@ -218,13 +218,33 @@ async function api(path,options={}){
  if(!response.ok||data.status===false)throw new Error(data.detail||data.message||'Erreur serveur.');
  return data;
 }
-function go(page){
+function go(page,load=true){
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));
  document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  $('#title').textContent=({overview:"Vue d'ensemble",ecosystem:"Écosystème CRYPT",identities:"Identités INK",finance:"Finances & crédits",manageink:"ManageInk · Boutiques",schools:"Comptes PrimeInk",devices:"Appareils & sessions",events:"Activité & erreurs",tickets:"Réclamations",database:"Explorateur de base"})[page]||page;
- ({overview:loadOverview,ecosystem:loadEcosystem,identities:loadIdentities,finance:loadFinance,schools:loadSchools,devices:loadDevices,events:loadEvents,tickets:loadTickets,database:loadSchema,manageink:loadManageInk})[page]?.();
+ if(load)({overview:loadOverview,ecosystem:loadEcosystem,identities:loadIdentities,finance:loadFinance,schools:loadSchools,devices:loadDevices,events:loadEvents,tickets:loadTickets,database:loadSchema,manageink:loadManageInk})[page]?.();
 }
-function logout(show=true){token=null;window.__CRYPT_ADMIN_TOKEN__=null;schools=[];devices=[];events=[];tickets=[];$('#shell').style.display='none';$('#auth').classList.remove('hidden');$('#adminKey').value='';if(show)$('#loginError').textContent='Session fermée.';}
+function logout(show=true){
+ token=null;window.__CRYPT_ADMIN_TOKEN__=null;schools=[];devices=[];events=[];tickets=[];schema=[];
+ if(typeof globalSearchResults!=='undefined')globalSearchResults=[];
+ if(typeof globalSearchRequest!=='undefined')globalSearchRequest++;
+ if(typeof globalSearchTimer!=='undefined'&&globalSearchTimer)clearTimeout(globalSearchTimer);
+ if(typeof globalSearchTimer!=='undefined')globalSearchTimer=null;
+ const searchInput=$('#globalSearchInput');if(searchInput)searchInput.value='';
+ const searchPanel=$('#globalSearchResults');if(searchPanel)searchPanel.classList.add('hidden');
+ if(typeof identities!=='undefined')identities=[];
+ if(typeof thinkAccounts!=='undefined')thinkAccounts=[];
+ if(typeof thinkOrphans!=='undefined')thinkOrphans=[];
+ if(typeof classinkLocalAccounts!=='undefined')classinkLocalAccounts=[];
+ if(typeof manageInkDirectoryStores!=='undefined')manageInkDirectoryStores=[];
+ if(typeof llinkDirectoryMap!=='undefined')llinkDirectoryMap={};
+ if(typeof manageInkStores!=='undefined')manageInkStores=[];
+ if(typeof selectedIdentity!=='undefined')selectedIdentity=null;
+ if(typeof selectedLlinkData!=='undefined')selectedLlinkData=null;
+ const detail=$('#identityDetail');if(detail)detail.classList.add('hidden');
+ $('#shell').style.display='none';$('#auth').classList.remove('hidden');$('#adminKey').value='';
+ if(show)$('#loginError').textContent='Session fermée.';
+}
 $('#loginForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('#loginBtn');btn.disabled=true;$('#loginError').textContent='';
  try{const r=await fetch(API+'/api/crypt-console/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({admin_key:$('#adminKey').value}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});const data=await r.json().catch(()=>({detail:'Réponse illisible.'}));if(!r.ok||!data.status||!data.token)throw new Error(data.detail||'Authentification refusée.');token=data.token;window.__CRYPT_ADMIN_TOKEN__=token;$('#adminKey').value='';$('#auth').classList.add('hidden');$('#shell').style.display='block';go('overview');}
@@ -279,7 +299,9 @@ function renderProductOverview(apps){
   box.innerHTML=(apps||[]).map(app=>{
    const facts=productSummary(app).map(([label,value])=>'<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span class="muted">'+esc(label)+'</span><b>'+Number(value||0).toLocaleString('fr-FR')+'</b></div>').join('');
    const connected=app.management==='connected';
-   return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">'+esc(app.name)+'</h2>'+pill(productManagementLabel(app),connected?statusClass(app.status):'warn')+'</div><p class="muted" style="font-size:11px;margin:7px 0">'+esc(productMessage(app))+'</p>'+(facts||'<div class="empty">Indicateurs indisponibles ou non configurés.</div>')+'</article>';
+   const latency=app.response_ms!==null&&app.response_ms!==undefined&&Number.isFinite(Number(app.response_ms))?' · Réponse '+Number(app.response_ms).toFixed(1)+' ms':'';
+   const checked=app.checked_at?' · Contrôlé '+when(app.checked_at):'';
+   return '<article class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">'+esc(app.name)+'</h2>'+pill(productManagementLabel(app),connected?statusClass(app.status):'warn')+'</div><p class="muted" style="font-size:11px;margin:7px 0">'+esc(productMessage(app))+esc(latency)+esc(checked)+'</p>'+(facts||'<div class="empty">Indicateurs indisponibles ou non configurés.</div>')+'</article>';
   }).join('');
 }
 async function loadOverview(){
@@ -426,7 +448,11 @@ function metricRows(metrics,appName){
 function renderEcosystem(data){
   ecosystemData=data;
   const apps=data.apps||[];
-  $('#ecosystemCards').innerHTML=apps.map(app=>'<article class="card kpi"><small>'+esc(app.name)+'</small><strong>'+pill(statusLabel(app.status),statusClass(app.status))+'</strong><em>'+esc(app.message||'')+'</em></article>').join('');
+  $('#ecosystemCards').innerHTML=apps.map(app=>{
+   const latency=app.response_ms!==null&&app.response_ms!==undefined&&Number.isFinite(Number(app.response_ms))?' · '+Number(app.response_ms).toFixed(1)+' ms':'';
+   const checked=app.checked_at?' · '+when(app.checked_at):'';
+   return '<article class="card kpi"><small>'+esc(app.name)+'</small><strong>'+pill(statusLabel(app.status),statusClass(app.status))+'</strong><em>'+esc(app.message||'')+esc(latency)+esc(checked)+'</em></article>';
+  }).join('');
   $('#ecosystemDetails').innerHTML=apps.map(app=>{
    const metrics=app.metrics||{};
    const labels=metricRows(metrics,app.name);
@@ -473,7 +499,7 @@ function identityProductBadges(user){
 }
 function renderIdentities(){
  const rows=identities||[];
- $('#identitiesBody').innerHTML=rows.length?rows.map(u=>'<tr><td class="code"><b>'+esc(u.crypt_id)+'</b></td><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td class="code">'+esc(u.think_id||'—')+'</td><td>'+identityProductBadges(u)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td><td><button class="btn secondary" data-identity="'+esc(u.crypt_id)+'">Détails</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">Aucune identité centrale trouvée.</td></tr>';
+ $('#identitiesBody').innerHTML=rows.length?rows.map(u=>'<tr><td class="code"><b>'+esc(u.crypt_id)+'</b></td><td>'+esc(u.full_name)+'</td><td>'+esc(u.email)+'</td><td class="code">'+esc(u.think_id||'—')+'</td><td>'+identityProductBadges(u)+'</td><td>'+pill(u.is_active?'Actif':'Suspendu',u.is_active?'ok':'bad')+'</td><td><button class="btn secondary" data-identity="'+esc(u.crypt_id)+'">Fiche INK 360°</button></td></tr>').join(''):'<tr><td colspan="7" class="empty">Aucune identité centrale trouvée.</td></tr>';
  $('#identityKpis').innerHTML=[
   ['Identités INK',identities.length],
   ['Comptes Think reliés',identities.filter(x=>x.think_account_found).length],
@@ -711,6 +737,132 @@ async function loadManageInk(){
   $('#manageInkPrivacyNote').textContent='Vérifie la connexion sécurisée et la disponibilité du service.';
  }
 }
+
+
+let globalSearchResults=[];
+let globalSearchRequest=0;
+let globalSearchTimer=null;
+function closeGlobalSearch(){
+ $('#globalSearchResults').classList.add('hidden');
+}
+function renderGlobalSearchResults(results, unavailable){
+ globalSearchResults=results;
+ const box=$('#globalSearchResults');
+ const status=unavailable.length?'<div class="global-search-hint">Recherche partielle : '+esc(unavailable.join(', '))+' ne répond pas actuellement.</div>':'';
+ if(!results.length){
+  box.innerHTML=status+'<div class="global-search-hint">Aucun résultat trouvé. La recherche couvre les identités INK, Think/Llink, les boutiques ManageInk et les comptes locaux d’établissement et d’enseignants. Les profils d’élèves ne sont pas indexés.</div>';
+  box.classList.remove('hidden');
+  return;
+ }
+ box.innerHTML=results.map((item,index)=>'<button type="button" class="global-search-item" data-global-result="'+index+'">'+pill(item.label,'')+'<strong>'+esc(item.title)+'</strong><small>'+esc(item.detail)+'</small></button>').join('')+status+'<div class="global-search-hint">Résultats limités par source. Sélectionnez un élément pour ouvrir son espace de gestion.</div>';
+ box.classList.remove('hidden');
+}
+async function runGlobalSearch(){
+ const query=$('#globalSearchInput').value.trim();
+ const box=$('#globalSearchResults');
+ if(query.length<2){
+  box.innerHTML='<div class="global-search-hint">Saisissez au moins 2 caractères pour lancer la recherche.</div>';
+  box.classList.remove('hidden');
+  return;
+ }
+ const requestId=++globalSearchRequest;
+ box.innerHTML='<div class="global-search-hint">Recherche dans les produits CRYPT…</div>';
+ box.classList.remove('hidden');
+ const urls=[
+  api('/api/crypt-console/identity-directory?query='+encodeURIComponent(query)+'&limit=8&offset=0'),
+  api('/api/crypt-console/think/accounts?query='+encodeURIComponent(query)+'&limit=8&offset=0'),
+  api('/api/crypt-console/manageink/stores?query='+encodeURIComponent(query)+'&limit=8&offset=0'),
+  query.length>=3?api('/api/crypt-console/classink/accounts?query='+encodeURIComponent(query)+'&limit=8&offset=0'):Promise.resolve({data:{schools:[],teachers:[]}})
+ ];
+ const settled=await Promise.allSettled(urls);
+ if(requestId!==globalSearchRequest)return;
+ const unavailable=[];
+ const central=settled[0].status==='fulfilled'?(settled[0].value.data||[]):(unavailable.push('Identité INK'),[]);
+ const think=settled[1].status==='fulfilled'?(settled[1].value.data||[]):(unavailable.push('Think'),[]);
+ const stores=settled[2].status==='fulfilled'?(settled[2].value.data?.stores||[]):(unavailable.push('ManageInk'),[]);
+ const localData=settled[3].status==='fulfilled'?(settled[3].value.data||{}):(unavailable.push('ClassInk / PrimeInk'),{});
+ let llinkByThink={};
+ const thinkIds=think.map(row=>row.think_id).filter(Boolean).slice(0,100);
+ if(thinkIds.length){
+  try{
+   const response=await api('/api/crypt-console/identities/llink-status',{method:'POST',body:JSON.stringify({think_ids:thinkIds})});
+   for(const row of (response.data||[]))if(row.think_id)llinkByThink[row.think_id]=row;
+  }catch(_error){unavailable.push('Llink');}
+ }
+ if(requestId!==globalSearchRequest)return;
+ const results=[];
+ for(const row of central.slice(0,8)){
+  results.push({kind:'identity',label:'Identité INK',title:row.full_name||row.email||row.crypt_id,detail:[row.crypt_id,row.email,row.is_active?'Actif':'Suspendu',(row.linked_accounts||[]).length+' compte(s) applicatif(s) lié(s)'].filter(Boolean).join(' · '),id:row.crypt_id,record:row});
+ }
+ for(const row of think.slice(0,8)){
+  const llink=llinkByThink[row.think_id];
+  const hasLlink=Boolean(llink&&(llink.firebase?.exists||llink.wallet_exists));
+  results.push({kind:'think',label:hasLlink?'Think · Llink':'Think',title:row.full_name||row.email||row.think_id,detail:[row.think_id,row.email,row.is_active?'Actif':'Suspendu',hasLlink?'Compte Llink détecté':''].filter(Boolean).join(' · '),id:row.think_id,query:row.think_id});
+ }
+ for(const row of stores.slice(0,8)){
+  results.push({kind:'store',label:'Boutique ManageInk',title:row.name||row.store_id,detail:[row.store_id,'Propriétaire '+(row.owner_crypt_id||'non renseigné'),row.currency,row.active_members+' membre(s) actif(s)'].filter(Boolean).join(' · '),id:row.store_id,query:row.store_id});
+ }
+ for(const row of (localData.schools||[]).slice(0,8)){
+  results.push({kind:'school',label:'PrimeInk · Établissement',title:row.name||row.account_id,detail:[row.account_id,row.email,row.city,row.is_active?'Actif':'Suspendu'].filter(Boolean).join(' · '),id:row.account_id,query:row.account_id});
+ }
+ for(const row of (localData.teachers||[]).slice(0,8)){
+  results.push({kind:'teacher',label:'ClassInk · Enseignant',title:row.name||row.account_id,detail:[row.account_id,row.email,'Établissement '+(row.school_id||'non renseigné'),row.is_active?'Actif':'Suspendu'].filter(Boolean).join(' · '),id:row.account_id,query:row.account_id});
+ }
+ renderGlobalSearchResults(results,unavailable);
+}
+async function openGlobalSearchResult(index){
+ const item=globalSearchResults[index];
+ if(!item)return;
+ closeGlobalSearch();
+ if(item.kind==='identity'){
+  go('identities',false);
+  $('#identitySearch').value=item.id;
+  await loadIdentities();
+  await openIdentity(item.id);
+  $('#identityDetail').scrollIntoView({behavior:'smooth',block:'start'});
+  return;
+ }
+ if(item.kind==='think'){
+  go('identities',false);
+  $('#identitySearch').value=item.query||item.id;
+  await loadIdentities();
+  return;
+ }
+ if(item.kind==='store'){
+  go('manageink',false);
+  $('#manageInkStoreSearch').value=item.query||item.id;
+  await loadManageInk();
+  return;
+ }
+ if(item.kind==='school'){
+  go('schools',false);
+  $('#schoolSearch').value=item.query||item.id;
+  await loadSchools();
+  return;
+ }
+ if(item.kind==='teacher'){
+  go('identities',false);
+  $('#identitySearch').value=item.query||item.id;
+  await loadIdentities();
+ }
+}
+$('#globalSearchButton').addEventListener('click',runGlobalSearch);
+$('#globalSearchInput').addEventListener('keydown',event=>{
+ if(event.key==='Enter'){event.preventDefault();runGlobalSearch();}
+ if(event.key==='Escape')closeGlobalSearch();
+});
+$('#globalSearchInput').addEventListener('input',()=>{
+ if(globalSearchTimer)clearTimeout(globalSearchTimer);
+ if(!$('#globalSearchInput').value.trim()){closeGlobalSearch();return;}
+ globalSearchTimer=setTimeout(runGlobalSearch,450);
+});
+$('#globalSearchResults').addEventListener('click',event=>{
+ const button=event.target.closest('[data-global-result]');
+ if(button)openGlobalSearchResult(Number(button.dataset.globalResult));
+});
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#globalSearch'))closeGlobalSearch();
+});
 
 $('#refreshEcosystem').addEventListener('click',loadEcosystem);
 $('#identitySearchBtn').addEventListener('click',loadIdentities);
