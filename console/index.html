@@ -460,7 +460,7 @@ async function fetchAllPages(makeUrl, readRows, readPage, maxPages=20){
 function manageInkShopRole(store,cryptId){
  if(store.owner_crypt_id===cryptId)return 'Propriétaire';
  const member=(store.members||[]).find(x=>x.crypt_id===cryptId);
- return member?(member.role||'Membre'):'';
+ return member?(member.role||'Membre')+' · '+(member.status||'état inconnu'):'';
 }
 function identityProductBadges(user){
  const names=new Set((user.linked_accounts||[]).map(x=>x.app_name||x.client_id).filter(Boolean));
@@ -634,7 +634,7 @@ function renderManageInkStores(){
   return searchable.includes(term);
  });
  $('#manageInkStoresBody').innerHTML=rows.length?rows.map(store=>{
-  const members=(store.members||[]).map(m=>m.crypt_id+' · '+m.role);
+  const members=(store.members||[]).map(m=>m.crypt_id+' · '+m.role+' · '+(m.status||'état inconnu'));
   const refs=members.length?members.slice(0,4).map(x=>'<span class="code">'+esc(x)+'</span>').join('<br>')+(members.length>4?'<br><small class="muted">+'+(members.length-4)+' autre(s)</small>':''):'<span class="muted">Aucun membre actif</span>';
   return '<tr><td><b>'+esc(store.name)+'</b></td><td class="code">'+esc(store.store_id)+'</td><td class="code">'+esc(store.owner_crypt_id)+'</td><td>'+esc(store.currency)+'</td><td>'+Number(store.active_members||0).toLocaleString('fr-FR')+'</td><td>'+refs+'</td><td>'+pill(store.is_active?'Active':'Inactive',store.is_active?'ok':'bad')+'</td><td>'+when(store.created_at)+'</td></tr>';
  }).join(''):'<tr><td colspan="8" class="empty">Aucune boutique correspondante.</td></tr>';
