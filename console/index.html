@@ -532,7 +532,8 @@ async function loadIdentities(){
   user.think_account_found=Boolean(match);
   user.think_is_active=match?Boolean(match.is_active):null;
  });
- thinkOrphans=thinkAccounts.filter(x=>!x.crypt_id||!centralIds.has(x.crypt_id));
+ const centralThinkIds=new Set(identities.map(x=>x.think_id).filter(Boolean));
+ thinkOrphans=thinkAccounts.filter(x=>!(x.crypt_id&&centralIds.has(x.crypt_id))&&!(x.think_id&&centralThinkIds.has(x.think_id)));
  const thinkIds=[...new Set(thinkAccounts.map(x=>x.think_id).filter(Boolean))];
  llinkDirectoryMap={};
  for(let i=0;i<thinkIds.length;i+=200){
